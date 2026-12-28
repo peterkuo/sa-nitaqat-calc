@@ -919,3 +919,6 @@ footer {
   }
   .sub-details { display: block; }
 }
+
+body.invalid-count #panelResult, body.invalid-count #mobileStatusBar { display: none !important; }
+#panelWorkforce input[aria-invalid="true"] { outline: 2px solid currentColor; }

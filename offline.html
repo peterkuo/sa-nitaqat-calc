@@ -933,6 +933,9 @@ footer {
   }
   .sub-details { display: block; }
 }
+
+body.invalid-count #panelResult, body.invalid-count #mobileStatusBar { display: none !important; }
+#panelWorkforce input[aria-invalid="true"] { outline: 2px solid currentColor; }
 </style>
 </head>
 <body>
@@ -982,6 +985,7 @@ footer {
               </div>
             </div>
 
+            <p id="countError" role="alert" hidden></p>
             <div class="select-grid">
               <label class="field">
                 <span data-text="sectorLabel">Economic Activity (Nitaqat Sector)</span>
@@ -1257,7 +1261,7 @@ SOFTWARE.</pre></details>
     <button id="toastUndo" type="button" class="toast-undo" data-text="undo" hidden>Undo</button>
   </div>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';
@@ -1662,6 +1666,11 @@ if (typeof module === 'object' && module.exports) {
     return Number.isFinite(nowMs) && nowMs >= dueMs;
   }
 
+  function parseCount(raw) {
+    const digits = String(raw ?? '').trim().replace(/[٠-٩]/g, c => String(c.charCodeAt(0) - 0x660));
+    return /^[0-9]+$/.test(digits) && Number(digits) <= 999999 ? Number(digits) : null;
+  }
+
   function clampInt(val, min = 0, max = 999999) {
     const n = Number.parseInt(String(val ?? '').replace(/[^\d-]/g, ''), 10);
     if (!Number.isFinite(n)) return min;
@@ -1964,6 +1973,7 @@ if (typeof module === 'object' && module.exports) {
     BANDS,
     parseReviewDueUtc,
     isLawReviewDue,
+    parseCount,
     clampInt,
     parseSarHalalas,
     formatSar,
@@ -2049,6 +2059,7 @@ const {
   REGIMES,
   SECTORS,
   isLawReviewDue,
+  parseCount,
   clampInt,
   parseSarHalalas,
   formatSar,
@@ -2286,6 +2297,24 @@ function renderAll() {
   renderWageHints(t);
   renderWageChecker(t);
 
+  const invalid = ['saudiFull','saudiHalf','saudiZero','expatCount','saudiDisabled','saudiPartTime'].filter(id => {
+    const field = el(id);
+    const bad = parseCount(field.value) === null;
+    field.setAttribute('aria-invalid', String(bad));
+    return bad;
+  });
+  const blocked = invalid.length > 0;
+  document.body.classList.toggle('invalid-count', blocked);
+  el('countError').hidden = !blocked;
+  el('countError').textContent = !blocked ? '' : currentLang === 'ar'
+    ? 'أدخل عدداً صحيحاً من 0 إلى 999999 في كل خانة. استخدم 0 عند عدم وجود موظفين.'
+    : 'Enter whole numbers from 0 to 999999. Use 0 for an empty group.';
+  for (const id of ['tabResult','goToResultBtn','printReportBtn','copySummaryBtn']) el(id).disabled = blocked;
+  if (blocked) {
+    for (const id of ['bandBadge','mobileBandBadge','rateValue','mobileRateVal','ratioFraction']) el(id).textContent = '';
+    return;
+  }
+
   const res = evaluateNitaqat(state);
   const { counts, weights, cutoffs } = res;
 
@@ -2438,13 +2467,15 @@ function bindCountInput(inputId, minusId, plusId, key) {
   };
   inp.addEventListener('input', () => {
     isDirtySinceLoad = true;
-    const raw = inp.value.replace(/[^\d]/g, '');
-    state[key] = raw === '' ? 0 : clampInt(raw, 0);
+    const count = parseCount(inp.value);
+    if (count === null) { renderAll(); return; }
+    state[key] = count;
     saveState();
     renderAll();
   });
+  inp.setAttribute('aria-describedby', 'countError');
   inp.addEventListener('blur', () => {
-    inp.value = String(state[key]);
+    if (parseCount(inp.value) !== null) inp.value = String(state[key]);
   });
   if (minusId) {
     el(minusId).onclick = () => updateVal(state[key] - 1);

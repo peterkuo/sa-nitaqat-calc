@@ -67,6 +67,7 @@ const {
   REGIMES,
   SECTORS,
   isLawReviewDue,
+  parseCount,
   clampInt,
   parseSarHalalas,
   formatSar,
@@ -304,6 +305,24 @@ function renderAll() {
   renderWageHints(t);
   renderWageChecker(t);
 
+  const invalid = ['saudiFull','saudiHalf','saudiZero','expatCount','saudiDisabled','saudiPartTime'].filter(id => {
+    const field = el(id);
+    const bad = parseCount(field.value) === null;
+    field.setAttribute('aria-invalid', String(bad));
+    return bad;
+  });
+  const blocked = invalid.length > 0;
+  document.body.classList.toggle('invalid-count', blocked);
+  el('countError').hidden = !blocked;
+  el('countError').textContent = !blocked ? '' : currentLang === 'ar'
+    ? 'أدخل عدداً صحيحاً من 0 إلى 999999 في كل خانة. استخدم 0 عند عدم وجود موظفين.'
+    : 'Enter whole numbers from 0 to 999999. Use 0 for an empty group.';
+  for (const id of ['tabResult','goToResultBtn','printReportBtn','copySummaryBtn']) el(id).disabled = blocked;
+  if (blocked) {
+    for (const id of ['bandBadge','mobileBandBadge','rateValue','mobileRateVal','ratioFraction']) el(id).textContent = '';
+    return;
+  }
+
   const res = evaluateNitaqat(state);
   const { counts, weights, cutoffs } = res;
 
@@ -456,13 +475,15 @@ function bindCountInput(inputId, minusId, plusId, key) {
   };
   inp.addEventListener('input', () => {
     isDirtySinceLoad = true;
-    const raw = inp.value.replace(/[^\d]/g, '');
-    state[key] = raw === '' ? 0 : clampInt(raw, 0);
+    const count = parseCount(inp.value);
+    if (count === null) { renderAll(); return; }
+    state[key] = count;
     saveState();
     renderAll();
   });
+  inp.setAttribute('aria-describedby', 'countError');
   inp.addEventListener('blur', () => {
-    inp.value = String(state[key]);
+    if (parseCount(inp.value) !== null) inp.value = String(state[key]);
   });
   if (minusId) {
     el(minusId).onclick = () => updateVal(state[key] - 1);

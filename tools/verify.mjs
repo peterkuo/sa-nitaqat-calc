@@ -437,3 +437,9 @@ test('interactive controls with ids in index.html are wired in scripts', () => {
     assert.ok(wired, `Orphan <${tag} id="${id}"> in index.html is never referenced by any script`);
   }
 });
+
+test('headcounts require a complete integer', () => {
+  for (const raw of ['1.5','1,5','−1','-1','',' ','1a','1000000','١٫٥']) assert.equal(calc.parseCount(raw),null);
+  for (const raw of ['0','15','999999']) assert.equal(calc.parseCount(raw),Number(raw));
+  assert.equal(calc.parseCount('١٥'),15);
+});

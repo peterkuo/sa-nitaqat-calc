@@ -59,3 +59,7 @@
 - **正式網址**：https://peterkuo.github.io/sa-nitaqat-calc/
 - **發布版號**：v001
 - **公關佇列**：已透過 `publish-app.mjs sa-nitaqat-calc --sync --queue` 投遞至 `webApps` 待合批收錄。
+
+## v002
+
+人數欄共用整數驗證。空白、負數、小數與超界值保留原字串並停算，不改成其他人數。修正後再計算級距。

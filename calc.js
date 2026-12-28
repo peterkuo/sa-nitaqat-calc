@@ -96,6 +96,11 @@
     return Number.isFinite(nowMs) && nowMs >= dueMs;
   }
 
+  function parseCount(raw) {
+    const digits = String(raw ?? '').trim().replace(/[٠-٩]/g, c => String(c.charCodeAt(0) - 0x660));
+    return /^[0-9]+$/.test(digits) && Number(digits) <= 999999 ? Number(digits) : null;
+  }
+
   function clampInt(val, min = 0, max = 999999) {
     const n = Number.parseInt(String(val ?? '').replace(/[^\d-]/g, ''), 10);
     if (!Number.isFinite(n)) return min;
@@ -398,6 +403,7 @@
     BANDS,
     parseReviewDueUtc,
     isLawReviewDue,
+    parseCount,
     clampInt,
     parseSarHalalas,
     formatSar,

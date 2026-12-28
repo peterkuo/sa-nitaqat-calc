@@ -51,3 +51,11 @@
 - **id**: Hitung persentase Saudisasi Nitaqat Arab Saudi (aturan gaji SAR 4.000 / 3.000) dan estimasi pita kepatuhan secara luring.
 - **vi**: Tính tỷ lệ bản địa hóa Nitaqat Ả Rập Xê Út (mức lương 4.000 / 3.000 SAR) và ước lượng hạng tuân thủ ngoại tuyến.
 - **th**: คำนวณสัดส่วน Nitaqat ของซาอุดีอาระเบีย (เกณฑ์ค่าจ้าง 4,000 / 3,000 SAR) และประเมินระดับสีแบบออฟไลน์
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-28T03:00:44.160Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/sa-nitaqat-calc（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/sa-nitaqat-calc/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs sa-nitaqat-calc --sync --queue` 投遞至 `webApps` 待合批收錄。

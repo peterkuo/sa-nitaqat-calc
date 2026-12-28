@@ -1,45 +1,30 @@
-# sa-nitaqat-calc
+# Saudi Nitaqat Estimator
 
-A starter counter for iPhone, iPad, Android phones and tablets, and desktop browsers. Press + or − to count. Clear resets the value. The count is kept in memory.
+An offline-first Saudi MHRSD / Qiwa Nitaqat Saudization percentage calculator and compliance band estimator (`Red`, `Low Green`, `Mid Green`, `High Green`, `Platinum`). Built for Saudi private-sector HR managers and business owners with bilingual English and Arabic (`RTL`) support.
 
-## Page views
+## Key features
 
-On the official site, [GoatCounter](https://www.goatcounter.com/help/privacy) counts online page visits under the fixed path `/sa-nitaqat-calc/`. The request uses a fixed title and a random cache buster. It excludes URL parameters, fragments, user input and actions. Local previews, offline launches and downloaded files skip counting.
+- **MHRSD wage-credit rules (`2025–2026` & `2027+` preview)**: Automatically weights Saudi nationals earning `≥ SAR 4,000/mo` as `1.0×`, `SAR 3,000–3,999/mo` as `0.5×`, and `< SAR 3,000/mo` as `0×` in the numerator while still counting toward total headcount. Includes a toggle to preview Ministerial Decision `88444` (`SAR 5,000 / 4,000` thresholds effective April 25, 2027).
+- **Special credits**: Optional collapsible inputs for Saudi employees with disabilities (`4.0×` capped at 10% of total workforce) and part-time / student Saudi workers (`0.5×`).
+- **Sector presets & custom Qiwa cutoffs**: Estimates band thresholds across major Saudi sectors (`Retail & Wholesale`, `Construction`, `IT & Telecom`, `Hospitality`, `Manufacturing`, `Healthcare`, `Professional Services`) or accepts exact custom Qiwa cutoffs (`%`).
+- **Actionable next steps**: Computes exact full-credit hires needed, existing-employee wage-upgrade paths (without inflating total headcount), and safe expatriate hiring headroom.
+- **Quick salary credit checker & A4 print**: Check any individual monthly GOSI wage (`SAR`) in integer halalas and print a clean A4 compliance summary.
+- **100% local & offline**: Zero server uploads, zero external CDNs, and standalone offline HTML download (`Ctrl+S` / `⌘S`).
 
-## Updates and offline use
+## Public directory & privacy
 
-Browser tabs check for a new release each time you open or reload the page. An installed app keeps a separate copy. Use **? → Check for updates and install** in the installed app to upgrade it. If you have work in progress, reopen the app after finishing. Both modes can use their last complete copy offline. Clearing site data can remove cached versions.
+More tools by TaiOne are listed at [TaiOne Web Apps](https://peterkuo.github.io/webApps/). All workforce counts and wage calculations stay strictly in your browser (`localStorage`).
 
-To keep a version, download its offline HTML before updating. The saved file stays on that version even when connected to the internet. Keep the old file and download a new copy after updating the website.
-
-With the page focused, use Ctrl+S, ⌘S or **? → Download offline HTML**. Open the saved file in a browser with JavaScript enabled. Download it again for updates.
-
-For iPhone and iPad, use Safari’s Share menu and Add to Home Screen. For Android phones and tablets, open Chrome’s menu and choose Install or Add to Home screen. Launch once online to cache the app.
-
-Automatic uses the browser’s primary language or English if unsupported. Choose from 18 languages. Only the language preference is saved locally.
-
-## Version history
-
-Open Help (?) and expand **Version history** while online. The three most recent older releases appear first. Choose **Open** to try a fixed version in a separate tab or **Download** to keep its standalone HTML. Each release has separate preferences. Your current tab and installed version stay in place.
-
-On an authorized release, `node tools/publish.mjs` archives the previous published build and keeps the preview number. Verify the previous deployment first. To backfill a reviewed release, run `node tools/history.mjs <full-commit-id>` with its confirmed Git ID on the history of `origin/main`. Check the resulting `history/index.json`, matching HTML, license and isolated storage. Exclude unsafe versions in `tools/blocked-versions.json` and remove their files and index entries.
+On the official site, [GoatCounter](https://www.goatcounter.com/help/privacy) counts online page views only under `/sa-nitaqat-calc/` without URL parameters, fragments, or user data. Local previews and downloaded offline copies skip counting.
 
 ## Development
 
-Use Node.js 22.15+ or 24+ and Git. Run from the project root.
+Use Node.js 22.15+ or 24+ and Git from the project root:
 
 ```sh
 node tools/prepare-preview.mjs
 node --test tools/verify.mjs
 node tools/preview.mjs
 ```
-
-Check that origin/main reflects the last push. The first preview uses v001. Changes after a release use its next number. Starting the preview server also prepares the version and offline build. Repeat the preparation command after edits to regenerate the download without advancing the number. An unchanged published checkout keeps its original version.
-
-Open [the preview](http://127.0.0.1:4173/). A different port can be passed as the last argument. After release authorization, use `node tools/publish.mjs` on clean main with the confirmed origin. Fill all 18 localized display names in `tools/directory-names.json` before publishing. Both Chinese entries need Chinese text. The initial test skips an entirely blank map. The publisher always checks the names before archiving or pushing and verifies the preview number against the remote. The publisher uses the sibling webapp-kit and webApps checkouts and authenticated GitHub CLI to verify the public deployment and update the shared directory. Retry the same command after fixing a failed sync. Check the live UI separately.
-
-## Author and license
-
-I write under the pen name TaiOne, which sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.
 
 [MIT License](LICENSE) · [Handoff](docs/HANDOFF.md)

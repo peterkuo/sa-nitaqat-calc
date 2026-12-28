@@ -1,6 +1,6 @@
 {
-  "name": "sa-nitaqat-calc",
-  "short_name": "sa-nitaqat-calc",
+  "name": "Saudi Nitaqat Estimator",
+  "short_name": "Nitaqat SA",
   "lang": "en",
   "start_url": "./",
   "scope": "./",

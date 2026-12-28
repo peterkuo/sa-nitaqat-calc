@@ -9,6 +9,7 @@ import { isAllowedPreviewFile } from './preview.mjs';
 import { validateDirectoryNames } from './directory-names.mjs';
 
 const { messages, detectLanguage } = createRequire(import.meta.url)('../locales.js');
+const calc = createRequire(import.meta.url)('../calc.js');
 const read = file => readFileSync(file,'utf8').replaceAll('\r\n','\n');
 
 test('manual update instructions require a visible update control', () => {
@@ -19,17 +20,20 @@ test('manual update instructions require a visible update control', () => {
   assert.doesNotMatch(read('offline.html'), /data-text="(?:updates|browserUpdates|downloadHelp)"/);
 });
 
-test('18 languages, complete labels and primary language fallback', () => {
-  assert.equal(Object.keys(messages).length,18);
+test('(A) SA region-locked UI supports ar and en with safe fallback', () => {
+  assert.deepEqual(Object.keys(messages).sort(), ['ar', 'en']);
+  const page = read('index.html');
+  assert.match(page, /<html\b[^>]*data-region="SA"/);
   for (const [lang, t] of Object.entries(messages)) {
-    assert.equal(detectLanguage([lang]),lang);
-    for (const field of Object.keys(messages.en)) assert.ok(t[field]?.trim(),lang+' '+field);
-    for (const [,field] of read('index.html').matchAll(/data-text="([^"]+)"/g)) assert.ok(t[field],field);
+    assert.equal(detectLanguage([lang]), lang);
+    for (const field of Object.keys(messages.en)) assert.ok(t[field]?.trim(), lang + ' ' + field);
+    for (const [, field] of page.matchAll(/data-(?:text|html)="([^"]+)"/g)) assert.ok(t[field], lang + ' missing ' + field);
   }
-  assert.equal(detectLanguage(['pl-PL','pt-BR']),'en');
-  assert.equal(detectLanguage(['zh-Hant-CN']),'zh-TW');
-  assert.equal(detectLanguage(['zh-Hans-HK']),'zh-CN');
-  assert.equal(detectLanguage([], 'fr-CA'),'fr');
+  assert.equal(detectLanguage(['ar-SA']), 'ar');
+  assert.equal(detectLanguage(['ar-EG']), 'ar');
+  assert.equal(detectLanguage(['pl-PL', 'ar-SA']), 'en');
+  assert.equal(detectLanguage(['zh-TW']), 'en');
+  assert.equal(detectLanguage([], 'ar-SA'), 'ar');
 });
 
 test('one portable file with same version and full license', () => {
@@ -107,9 +111,7 @@ test('Help distinguishes browser and installed updates from fixed offline files'
     assert.ok(t.updates.includes(t.checkUpdate) && t.downloadHelp.includes('HTML'));
     assert.ok(t.updates && t.browserUpdates && t.updates !== t.browserUpdates && t.fixedVersion.includes('HTML'));
   }
-  assert.equal(messages['zh-TW'].checkUpdate,'檢查更新並安裝');
   assert.match(page, /<dialog\b(?:(?!<\/dialog>)[\s\S])*id="update"/);
-  assert.match(messages['zh-TW'].fixedVersion, /即使連網也不會自動更新/);
 });
 
 test('a download keeps the blank HTML for the displayed release', async () => {
@@ -200,13 +202,78 @@ test('reserve extra space below the top inset', () => {
   assert.match(css, /--top-gap:\s*[1-9]\d*px/);
 });
 
-test('localized public directory names', t => {
+test('localized public directory names (all 18 languages)', () => {
   const names = JSON.parse(read('tools/directory-names.json'));
-  assert.deepEqual(Object.keys(names).sort(), Object.keys(messages).sort());
-  if (Object.values(names).every(name => name === '')) {
-    return t.skip('Starter only. Fill all 18 names in tools/directory-names.json before publishing.');
-  }
-  validateDirectoryNames(names);
+  assert.deepEqual(Object.keys(names).sort(), ['ar', 'bn', 'de', 'en', 'es', 'fr', 'hi', 'id', 'it', 'ja', 'ko', 'pt', 'ru', 'th', 'tr', 'vi', 'zh-CN', 'zh-TW']);
+  validateDirectoryNames(names, 'sa-nitaqat-calc');
+});
+
+test('LAW_META and Date.UTC reviewDue boundary check', () => {
+  assert.equal(calc.LAW_META.region, 'SA');
+  assert.equal(calc.LAW_META.taxYear, '2025-2026');
+  assert.ok(calc.LAW_META.effectiveFrom && calc.LAW_META.reviewDue && calc.LAW_META.authority && calc.LAW_META.officialUrl);
+  const dueMs = calc.parseReviewDueUtc(calc.LAW_META.reviewDue);
+  assert.equal(calc.isLawReviewDue(dueMs - 1), false);
+  assert.equal(calc.isLawReviewDue(dueMs), true);
+  assert.equal(calc.isLawReviewDue(dueMs + 86400000), true);
+});
+
+test('Nitaqat wage tier classification (integer halalas, zero drift)', () => {
+  assert.equal(calc.parseSarHalalas('4000'), 400000);
+  assert.equal(calc.parseSarHalalas('3999.99'), 399999);
+  assert.equal(calc.classifyWage(400000, 'current').tier, 'full');
+  assert.equal(calc.classifyWage(399999, 'current').tier, 'half');
+  assert.equal(calc.classifyWage(399999, 'current').gapToFullHalalas, 1);
+  assert.equal(calc.classifyWage(300000, 'current').tier, 'half');
+  assert.equal(calc.classifyWage(299999, 'current').tier, 'zero');
+  assert.equal(calc.classifyWage(299999, 'current').gapToHalfHalalas, 1);
+  assert.equal(calc.classifyWage(400000, 'phase2027').tier, 'half');
+  assert.equal(calc.classifyWage(500000, 'phase2027').tier, 'full');
+});
+
+test('Nitaqat band classification, disabled cap, and remediation math', () => {
+  // Sample retail entity: 14 full + 4 half (2.0) + 1 zero (0) + 35 expats = 16.0 / 54 = 29.63%
+  const sample = calc.evaluateNitaqat({
+    sectorId: 'retail',
+    saudiFull: 14,
+    saudiHalf: 4,
+    saudiZero: 1,
+    expats: 35
+  });
+  assert.equal(sample.counts.totalWorkforce, 54);
+  assert.equal(sample.weights.weightedTenths, 160);
+  assert.equal(sample.band, 'mid-green');
+
+  // Red entity: verify exact integer hires & upgrade plan reach target cutoff
+  const red = calc.evaluateNitaqat({
+    sectorId: 'custom',
+    saudiFull: 5,
+    saudiHalf: 2,
+    saudiZero: 1,
+    expats: 42,
+    customCutoffsBps: { lowGreenBps: 2000, midGreenBps: 2500, highGreenBps: 3000, platinumBps: 3800 }
+  });
+  assert.equal(red.band, 'red');
+  assert.equal(red.counts.totalWorkforce, 50);
+  assert.equal(red.weights.weightedTenths, 60); // 6.0 / 50 = 12.0%
+  assert.equal(red.hiresForNext, 5); // (6 + 5) / (50 + 5) = 11 / 55 = 20.00%
+  assert.equal(red.upgradePlanNext.possible, false); // only 1 zero + 2 half = +2.0 max, needs +4.0
+
+  // Disabled 4.0x cap: 10% of 20 = max 2 at 4.0x; 3rd counts at 1.0x
+  const dis = calc.evaluateNitaqat({
+    sectorId: 'custom',
+    saudiFull: 0,
+    saudiHalf: 0,
+    saudiZero: 0,
+    expats: 17,
+    saudiDisabled: 3,
+    customCutoffsBps: { lowGreenBps: 2000, midGreenBps: 2500, highGreenBps: 3000, platinumBps: 3800 }
+  });
+  assert.equal(dis.counts.totalWorkforce, 20);
+  assert.equal(dis.weights.disabledAt4x, 2);
+  assert.equal(dis.weights.disabledAt1x, 1);
+  assert.equal(dis.weights.weightedTenths, 90); // 2*4.0 + 1*1.0 = 9.0 / 20 = 45.0%
+  assert.equal(dis.band, 'platinum');
 });
 
 test('browser launches advance independently from installed windows, including offline retries',async()=>{

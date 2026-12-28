@@ -1,8 +1,9 @@
 'use strict';
 
-// Adapt this guard when replacing the counter. Preserve any work in progress.
+// Do not interrupt active user editing during manual update reload.
 function canApplyUpdate() {
-  return count === 0;
+  if (typeof count === 'number') return count === 0;
+  return typeof isSafeToReload === 'function' ? isSafeToReload() : true;
 }
 
 const fromWebApps = (typeof window !== 'undefined' && window.__fromWebApps === true) ||
@@ -26,7 +27,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 
   function report(key) {
     status.dataset.text = key;
-    status.textContent = messages[document.documentElement.lang][key];
+    status.textContent = (messages[document.documentElement.lang] || messages.en)[key];
   }
 
   // On a first, uncontrolled visit the network has already supplied this page.
@@ -51,7 +52,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   const hint = document.querySelector('[data-text="browserUpdates"]');
   if (installedMode && hint) {
     hint.dataset.text = 'updates';
-    hint.textContent = messages[document.documentElement.lang].updates;
+    hint.textContent = (messages[document.documentElement.lang] || messages.en).updates;
   }
   button.hidden = !installedMode;
   button.onclick = async () => {

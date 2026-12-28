@@ -1,15 +1,15 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" dir="ltr" data-region="SA">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="sa-nitaqat-calc — a simple offline counter for phones, tablets and desktops.">
+  <meta name="description" content="Saudi MHRSD Nitaqat Saudization percentage calculator (SAR 4,000 full-credit / SAR 3,000 half-credit wage rule) and Red to Platinum band estimator. 100% local and offline.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="sa-nitaqat-calc">
-  <meta property="og:description" content="sa-nitaqat-calc — a simple offline counter for phones, tablets and desktops.">
-  <title>sa-nitaqat-calc</title>
+  <meta property="og:title" content="Saudi Nitaqat Estimator">
+  <meta property="og:description" content="Estimate Saudi MHRSD Nitaqat Saudization %, check Red to Platinum compliance bands, and plan hires or wage upgrades locally offline.">
+  <title>Saudi Nitaqat Estimator</title>
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icons/app-192.png">
@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
@@ -24,22 +25,275 @@
   <!-- /web:head -->
 </head>
 <body>
+  <div id="fatalBanner" class="fatal-banner" role="alert" hidden>
+    <p data-text="fatalMessage">An unexpected error occurred. Your saved numbers stay local.</p>
+    <button id="fatalRecoverBtn" type="button" data-text="fatalRecover">Reset saved inputs &amp; reload</button>
+  </div>
+
   <main>
-    <header>
-      <strong dir="ltr">sa-nitaqat-calc</strong>
-      <small id="version" dir="ltr"></small>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+    <header class="app-header">
+      <div class="brand">
+        <strong id="appTitle" data-text="appName">Saudi Nitaqat Estimator</strong>
+        <span class="region-pill" dir="ltr">SA</span>
+        <small class="meta-ver" dir="ltr"><span id="version">v001</span> · Beta by TaiOne</small>
+      </div>
+      <button id="help" type="button" aria-label="Help &amp; Settings" aria-haspopup="dialog">?</button>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
-    </section>
-    <button id="reset" data-text="clear">Clear</button>
+
+    <div id="lawReviewBanner" class="review-banner" role="status" hidden>
+      <svg class="icon-inline" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4m0 4h.01M10.3 3.9L1.8 18.2A1.8 1.8 0 003.4 21h17.2a1.8 1.8 0 001.6-2.8L13.7 3.9a1.9 1.9 0 00-3.4 0z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span data-text="lawReviewBanner">Regulation notice: The scheduled MHRSD review date has passed. Verify the latest Qiwa / ministerial thresholds — estimation remains open.</span>
+    </div>
+
+    <div class="print-only print-banner">
+      <strong data-text="appName">Saudi Nitaqat Estimator</strong>
+      <span id="printHeaderNote" data-text="printHeaderNote">Generated locally · Saudi MHRSD / Qiwa Nitaqat Compliance Estimate (2025–2026)</span>
+    </div>
+
+    <nav class="tabs" role="tablist" aria-label="Sections">
+      <button id="tabWorkforce" type="button" role="tab" aria-selected="true" aria-controls="panelWorkforce" data-text="tabWorkforce">Workforce</button>
+      <button id="tabResult" type="button" role="tab" aria-selected="false" aria-controls="panelResult" data-text="tabResult">Band &amp; Plan</button>
+      <button id="tabCutoffs" type="button" role="tab" aria-selected="false" aria-controls="panelCutoffs" data-text="tabCutoffs">Cutoffs</button>
+    </nav>
+
+    <div class="workspace">
+      <div class="left-col">
+        <section id="panelWorkforce" class="panel is-active" role="tabpanel" aria-labelledby="tabWorkforce">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h1 class="card-title" data-text="workforceTitle">Workforce &amp; Wage Tiers</h1>
+                <p class="region-note" data-text="regionTag">Saudi Arabia · MHRSD / Qiwa Nitaqat</p>
+              </div>
+              <div class="head-actions">
+                <button id="loadSampleBtn" type="button" class="btn-subtle" data-text="loadSample">Load Sample</button>
+                <button id="clearAllBtn" type="button" class="btn-subtle-danger" data-text="clearAll">Clear</button>
+              </div>
+            </div>
+
+            <div class="select-grid">
+              <label class="field">
+                <span data-text="sectorLabel">Economic Activity (Nitaqat Sector)</span>
+                <select id="sectorSelect">
+                  <option value="retail" data-text="sectorRetail">Retail &amp; Wholesale Trade</option>
+                  <option value="construction" data-text="sectorConstruction">Contracting &amp; Construction</option>
+                  <option value="it" data-text="sectorIt">IT, Software &amp; Telecom</option>
+                  <option value="hospitality" data-text="sectorHospitality">Hospitality, Restaurants &amp; Cafes</option>
+                  <option value="manufacturing" data-text="sectorManufacturing">Manufacturing &amp; Industrial</option>
+                  <option value="healthcare" data-text="sectorHealthcare">Healthcare &amp; Private Clinics</option>
+                  <option value="professional" data-text="sectorProfessional">Consulting &amp; Professional Services</option>
+                  <option value="custom" data-text="sectorCustom">Custom Qiwa Cutoffs (%)</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span data-text="regimeLabel">Wage Credit Rule</span>
+                <select id="regimeSelect">
+                  <option value="current" data-text="regimeCurrent">2025–2026 Current (SAR 4,000 full / 3,000 half)</option>
+                  <option value="phase2027" data-text="regimePhase2027">2027+ Preview (SAR 5,000 full / 4,000 half)</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="tier-list">
+              <div class="tier-row">
+                <div class="tier-meta">
+                  <label for="saudiFull" data-text="saudiFullLabel">Saudi Nationals · Full Credit (1.0×)</label>
+                  <small id="saudiFullHint" data-text="saudiFullHintCurrent">GOSI wage ≥ SAR 4,000 / month</small>
+                </div>
+                <div class="stepper" dir="ltr">
+                  <button id="saudiFullMinus" type="button" class="step-btn" aria-label="Decrease full-credit Saudis">−</button>
+                  <input id="saudiFull" type="text" inputmode="numeric" size="1" autocomplete="off" value="14">
+                  <button id="saudiFullPlus" type="button" class="step-btn" aria-label="Increase full-credit Saudis">+</button>
+                </div>
+              </div>
+
+              <div class="tier-row">
+                <div class="tier-meta">
+                  <label for="saudiHalf" data-text="saudiHalfLabel">Saudi Nationals · Half Credit (0.5×)</label>
+                  <small id="saudiHalfHint" data-text="saudiHalfHintCurrent">GOSI wage SAR 3,000 – 3,999 / month</small>
+                </div>
+                <div class="stepper" dir="ltr">
+                  <button id="saudiHalfMinus" type="button" class="step-btn" aria-label="Decrease half-credit Saudis">−</button>
+                  <input id="saudiHalf" type="text" inputmode="numeric" size="1" autocomplete="off" value="4">
+                  <button id="saudiHalfPlus" type="button" class="step-btn" aria-label="Increase half-credit Saudis">+</button>
+                </div>
+              </div>
+
+              <div class="tier-row">
+                <div class="tier-meta">
+                  <label for="saudiZero" data-text="saudiZeroLabel">Saudi Nationals · Uncounted (0×)</label>
+                  <small id="saudiZeroHint" data-text="saudiZeroHintCurrent">Wage &lt; SAR 3,000 / mo (0 numerator, +1 total)</small>
+                </div>
+                <div class="stepper" dir="ltr">
+                  <button id="saudiZeroMinus" type="button" class="step-btn" aria-label="Decrease uncounted Saudis">−</button>
+                  <input id="saudiZero" type="text" inputmode="numeric" size="1" autocomplete="off" value="1">
+                  <button id="saudiZeroPlus" type="button" class="step-btn" aria-label="Increase uncounted Saudis">+</button>
+                </div>
+              </div>
+
+              <div class="tier-row">
+                <div class="tier-meta">
+                  <label for="expatCount" data-text="expatLabel">Non-Saudi Expatriates</label>
+                  <small data-text="expatHint">Counts in total workforce denominator (+1 each)</small>
+                </div>
+                <div class="stepper" dir="ltr">
+                  <button id="expatCountMinus" type="button" class="step-btn" aria-label="Decrease expatriates">−</button>
+                  <input id="expatCount" type="text" inputmode="numeric" size="1" autocomplete="off" value="35">
+                  <button id="expatCountPlus" type="button" class="step-btn" aria-label="Increase expatriates">+</button>
+                </div>
+              </div>
+            </div>
+
+            <details id="specialCreditsDetails" class="sub-details">
+              <summary data-text="specialSummary">Special Credits &amp; Wage Rule (MHRSD)</summary>
+              <div class="special-grid">
+                <label class="field">
+                  <span data-text="disabledLabel">Saudi Employees with Disabilities (4.0×)</span>
+                  <small class="field-hint" data-text="disabledHint">4.0× credit capped at 10% of total workforce (excess counts 1.0×)</small>
+                  <input id="saudiDisabled" type="text" inputmode="numeric" size="1" autocomplete="off" value="0" dir="ltr">
+                </label>
+                <label class="field">
+                  <span data-text="partTimeLabel">Part-Time / Student Saudi Workers (0.5×)</span>
+                  <small class="field-hint" data-text="partTimeHint">Counts as 0.5 weighted Saudi worker</small>
+                  <input id="saudiPartTime" type="text" inputmode="numeric" size="1" autocomplete="off" value="0" dir="ltr">
+                </label>
+              </div>
+            </details>
+
+            <div id="mobileStatusBar" class="mobile-live-bar">
+              <div class="mobile-live-info">
+                <span class="mobile-live-label" data-text="mobileLiveLabel">Live Estimate</span>
+                <div class="mobile-live-numbers">
+                  <strong id="mobileRateVal" class="tabular" dir="ltr">29.63%</strong>
+                  <span id="mobileBandBadge" class="band-pill is-mid-green" data-text="bandMidGreen">Mid Green</span>
+                </div>
+              </div>
+              <button id="goToResultBtn" type="button" class="btn-primary" data-text="viewPlanBtn">View Band &amp; Plan</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="panelCutoffs" class="panel" role="tabpanel" aria-labelledby="tabCutoffs">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-subtitle" data-text="cutoffsTitle">Qiwa Band Cutoffs (%)</h2>
+                <p class="muted-small" data-text="cutoffsHint">Auto-estimated from MHRSD logarithmic curve for workforce size, or edit directly for your exact Qiwa activity.</p>
+              </div>
+              <button id="resetCutoffsBtn" type="button" class="btn-subtle" data-text="resetCutoffs">Reset to Sector Curve</button>
+            </div>
+
+            <div class="cutoff-grid">
+              <label class="field">
+                <span data-text="cutoffLowLabel">Low Green min (%)</span>
+                <input id="cutoffLowGreen" type="text" inputmode="decimal" size="1" autocomplete="off" dir="ltr">
+              </label>
+              <label class="field">
+                <span data-text="cutoffMidLabel">Mid Green min (%)</span>
+                <input id="cutoffMidGreen" type="text" inputmode="decimal" size="1" autocomplete="off" dir="ltr">
+              </label>
+              <label class="field">
+                <span data-text="cutoffHighLabel">High Green min (%)</span>
+                <input id="cutoffHighGreen" type="text" inputmode="decimal" size="1" autocomplete="off" dir="ltr">
+              </label>
+              <label class="field">
+                <span data-text="cutoffPlatLabel">Platinum min (%)</span>
+                <input id="cutoffPlatinum" type="text" inputmode="decimal" size="1" autocomplete="off" dir="ltr">
+              </label>
+            </div>
+
+            <div class="wage-checker">
+              <div class="wage-checker-head">
+                <span class="field-label" data-text="wageCheckTitle">Quick Salary Credit Checker</span>
+              </div>
+              <div class="wage-checker-row">
+                <label class="sr-only" for="wageCheckInput" data-text="wageCheckLabel">Monthly GOSI Basic + Housing (SAR)</label>
+                <span class="sar-prefix" dir="ltr">SAR</span>
+                <input id="wageCheckInput" type="text" inputmode="decimal" size="1" autocomplete="off" value="3500" dir="ltr">
+                <span id="wageCheckBadge" class="credit-pill tabular" dir="ltr">0.5×</span>
+              </div>
+              <p id="wageCheckText" class="muted-small"></p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="right-col">
+        <section id="panelResult" class="panel" role="tabpanel" aria-labelledby="tabResult">
+          <div class="card result-card" aria-live="polite">
+            <div class="result-top">
+              <div>
+                <span class="eyebrow" data-text="resultTitle">Nitaqat Band Estimate</span>
+                <div class="rate-line">
+                  <output id="rateValue" class="headline-rate tabular" dir="ltr">29.63%</output>
+                  <span id="bandBadge" class="band-pill is-mid-green" data-text="bandMidGreen">Mid Green</span>
+                </div>
+                <p class="formula-line"><span data-text="weightedFormula">Weighted Saudis / Total Workforce</span>: <strong id="ratioFraction" class="tabular" dir="ltr">16.0 / 54</strong></p>
+              </div>
+            </div>
+
+            <div class="gauge-wrap" dir="ltr">
+              <div class="band-track" aria-hidden="true">
+                <span class="seg-red" id="segRed"></span>
+                <span class="seg-low" id="segLow"></span>
+                <span class="seg-mid" id="segMid"></span>
+                <span class="seg-high" id="segHigh"></span>
+                <span class="seg-plat" id="segPlat"></span>
+                <span class="band-marker" id="bandMarker"></span>
+              </div>
+              <div class="band-legend tabular">
+                <span id="tickRed">0%</span>
+                <span id="tickLow">23.4%</span>
+                <span id="tickMid">27.9%</span>
+                <span id="tickHigh">33.4%</span>
+                <span id="tickPlat">40.4%</span>
+              </div>
+            </div>
+
+            <p id="visaStatusText" class="visa-box"></p>
+            <p id="bandVerdict" class="verdict-line"></p>
+
+            <div class="sub-card">
+              <h2 class="sub-heading" data-text="breakdownTitle">Weighted Breakdown</h2>
+              <dl class="breakdown">
+                <div class="bk-row"><dt data-text="bkFull">Full-credit Saudis (1.0×)</dt><dd id="bkFullVal" class="tabular" dir="ltr">14 → 14.0</dd></div>
+                <div class="bk-row"><dt data-text="bkHalf">Half-credit Saudis (0.5×)</dt><dd id="bkHalfVal" class="tabular" dir="ltr">4 → 2.0</dd></div>
+                <div class="bk-row"><dt data-text="bkZero">Uncounted Saudis (&lt; floor)</dt><dd id="bkZeroVal" class="tabular" dir="ltr">1 → 0.0</dd></div>
+                <div class="bk-row" id="bkDisabledRow" hidden><dt data-text="bkDisabled">Disabled credit (4.0× capped)</dt><dd id="bkDisabledVal" class="tabular" dir="ltr">0 → 0.0</dd></div>
+                <div class="bk-row" id="bkPartTimeRow" hidden><dt data-text="bkPartTime">Part-time / student (0.5×)</dt><dd id="bkPartTimeVal" class="tabular" dir="ltr">0 → 0.0</dd></div>
+                <div class="bk-row"><dt data-text="bkExpats">Expatriate headcount</dt><dd id="bkExpatsVal" class="tabular" dir="ltr">35</dd></div>
+                <div class="bk-row bk-total"><dt data-text="bkTotalWeighted">Total weighted Saudis</dt><dd id="bkWeightedVal" class="tabular" dir="ltr">16.0</dd></div>
+                <div class="bk-row"><dt data-text="bkTotalWorkforce">Total workforce (denominator)</dt><dd id="bkTotalVal" class="tabular" dir="ltr">54</dd></div>
+              </dl>
+            </div>
+
+            <div class="sub-card">
+              <h2 class="sub-heading" data-text="planTitle">Actionable Next Steps</h2>
+              <ul id="actionPlanList" class="plan-list"></ul>
+            </div>
+
+            <div class="action-row">
+              <button id="printReportBtn" type="button" class="btn-primary">
+                <svg class="icon-inline" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v7H6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span data-text="printReport">Print / A4 PDF</span>
+              </button>
+              <button id="copySummaryBtn" type="button" class="btn-secondary">
+                <svg class="icon-inline" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h11v11H9zM5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span data-text="copySummary">Copy Summary</span>
+              </button>
+            </div>
+          </div>
+
+          <p id="mainDisclaimer" class="disclaimer" data-text="disclaimer"></p>
+        </section>
+      </div>
+    </div>
   </main>
+
   <dialog aria-labelledby="guide">
     <form method="dialog">
-      <h2 id="guide" data-text="help">Help</h2>
+      <h2 id="guide" data-text="help">Help &amp; Settings</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
     <div class="lang-row">
@@ -47,6 +301,15 @@
       <select id="language" aria-label="Language"></select>
     </div>
     <button id="share" type="button" data-text="share">Share</button>
+
+    <div class="guide-box">
+      <h3 data-text="guideTitle">About Saudi Nitaqat Rules</h3>
+      <p data-html="guide1"></p>
+      <p data-html="guide2"></p>
+      <p data-html="guide3"></p>
+      <p class="disclaimer" data-text="disclaimer"></p>
+    </div>
+
     <!-- web:install -->
     <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
     <p data-text="browserUpdates"></p>
@@ -77,6 +340,10 @@
       </div>
     </footer>
   </dialog>
-  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastMsg"></span>
+    <button id="toastUndo" type="button" class="toast-undo" data-text="undo" hidden>Undo</button>
+  </div>
 </body>
 </html>

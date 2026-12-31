@@ -137,7 +137,7 @@ const messages = {
     pastUnavailable: 'Version history requires an online connection.',
     installApple: 'In Safari, tap Share and choose Add to Home Screen.',
     installAndroid: 'In Chrome, open the menu and tap Install app or Add to Home screen.',
-    author: 'Crafted by TaiOne — lightweight local tools.',
+    author: "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
     moreApps: 'More apps by TaiOne ↗',
     moreAppsAria: 'Open TaiOne Web Apps directory',
     feedback: 'Report issue / suggestion / wish'
@@ -277,7 +277,7 @@ const messages = {
     pastUnavailable: 'سجل الإصدارات يتطلب اتصالاً بالإنترنت.',
     installApple: 'في Safari، اضغط مشاركة ثم «إضافة إلى الشاشة الرئيسية».',
     installAndroid: 'في Chrome، افتح القائمة واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».',
-    author: 'صُمم بواسطة TaiOne — أدوات محلية خفيفة.',
+    author: "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
     moreApps: 'المزيد من تطبيقات TaiOne ↗',
     moreAppsAria: 'فتح دليل تطبيقات TaiOne',
     feedback: 'إبلاغ عن مشكلة / اقتراح / أمنية'

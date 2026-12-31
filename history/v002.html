@@ -1,0 +1,2715 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-region="SA">
+<head>
+  <meta name="robots" content="noindex">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="Saudi MHRSD Nitaqat Saudization percentage calculator (SAR 4,000 full-credit / SAR 3,000 half-credit wage rule) and Red to Platinum band estimator. 100% local and offline.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Saudi Nitaqat Estimator">
+  <meta property="og:description" content="Estimate Saudi MHRSD Nitaqat Saudization %, check Red to Platinum compliance bands, and plan hires or wage upgrades locally offline.">
+  <title>Saudi Nitaqat Estimator</title>
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --surface-alt: #eeece2;
+  --ink: #222d25;
+  --ink-muted: #536157;
+  --accent: #1e5640;
+  --accent-soft: #e6f0eb;
+  --accent-ink: #ffffff;
+  --line: #dad7cb;
+  --red: #9b2c2c;
+  --red-bg: #fbeaea;
+  --low: #8f5a12;
+  --low-bg: #fbf1dc;
+  --mid: #236544;
+  --mid-bg: #e6f2eb;
+  --high: #144d35;
+  --high-bg: #d9ece2;
+  --plat: #2c3e5a;
+  --plat-bg: #e7edf5;
+  --radius: 12px;
+  --tap-min: 44px;
+  --top-gap: 18px;
+  font: 100%/1.42 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(14px, 2.2svh, 28px); }
+}
+@media (max-width: 600px) {
+  :root { --top-gap: 8px; }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 12px; }
+}
+
+* { box-sizing: border-box; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@media screen {
+  [hidden] { display: none !important; }
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap))
+           max(14px, env(safe-area-inset-right))
+           max(18px, env(safe-area-inset-bottom))
+           max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  align-content: start;
+}
+
+.fatal-banner {
+  width: min(100%, 72rem);
+  background: var(--red-bg);
+  color: var(--red);
+  border: 1px solid var(--red);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+main {
+  width: min(100%, 72rem);
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+}
+
+.brand {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  min-width: 0;
+}
+
+.brand strong {
+  font-size: clamp(1rem, 3.6vw, 1.18rem);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.region-pill {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-muted);
+}
+
+.meta-ver {
+  color: var(--ink-muted);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  user-select: text;
+}
+
+.review-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  background: var(--low-bg);
+  color: #6b4209;
+  border: 1px solid #e3c98f;
+  font-size: 0.86rem;
+}
+
+.print-only { display: none; }
+
+.icon-inline {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+
+button, select, input, #offline {
+  font: inherit;
+  color: inherit;
+}
+
+button, select, #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-alt);
+  padding: 8px 12px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: filter 0.12s ease, background-color 0.12s ease;
+}
+
+button:active { filter: brightness(0.92); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+#help {
+  padding: 0 14px;
+  font-weight: 700;
+  flex-shrink: 0;
+  background: var(--surface);
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  background: var(--surface-alt);
+  padding: 4px;
+  border-radius: 14px;
+}
+
+.tabs button {
+  background: transparent;
+  border-color: transparent;
+  min-height: var(--tap-min);
+  padding: 6px 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  border-radius: 10px;
+  color: var(--ink-muted);
+}
+
+.tabs button[aria-selected="true"] {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: 0 1px 3px #00000014;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  min-width: 0;
+}
+
+.left-col, .right-col {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+  align-content: start;
+}
+
+.panel { display: none; min-width: 0; }
+.panel.is-active {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  align-content: start;
+}
+
+@media (min-width: 960px) {
+  .tabs { display: none; }
+  .mobile-live-bar { display: none !important; }
+  .workspace {
+    grid-template-columns: minmax(380px, 1.05fr) minmax(0, 1fr);
+    align-items: start;
+  }
+  .panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    align-content: start;
+  }
+  .right-col {
+    position: sticky;
+    top: 10px;
+    max-height: calc(100dvh - 20px);
+    overflow-y: auto;
+    gap: 6px;
+  }
+  .right-col .result-card {
+    padding: 11px 14px;
+    gap: 6px;
+  }
+  .right-col .headline-rate {
+    font-size: clamp(1.8rem, 3.4vw, 2.15rem);
+  }
+  .right-col .visa-box {
+    padding: 6px 10px;
+    font-size: 0.82rem;
+  }
+  .right-col .verdict-line {
+    font-size: 0.83rem;
+  }
+  .right-col .sub-card {
+    padding-top: 6px;
+    gap: 3px;
+  }
+  .right-col .bk-row {
+    font-size: 0.82rem;
+  }
+  .right-col .plan-list {
+    gap: 3px;
+    font-size: 0.82rem;
+  }
+  .right-col .disclaimer {
+    font-size: 0.74rem;
+    line-height: 1.35;
+  }
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 12px 14px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 9px;
+  min-width: 0;
+}
+
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+}
+
+.card-title, .card-subtitle {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 700;
+}
+
+.region-note, .muted-small {
+  margin: 2px 0 0;
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+}
+
+.head-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.btn-subtle, .btn-subtle-danger {
+  min-height: 44px;
+  padding: 6px 11px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  background: var(--bg);
+}
+
+.btn-subtle-danger { color: var(--red); }
+
+.select-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+@media (min-width: 600px) {
+  .select-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+.field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  min-width: 0;
+}
+
+.field span, .field-label {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.field-hint {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
+select, input[type="text"] {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--tap-min);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  padding: 8px 10px;
+  font-size: 0.96rem;
+}
+
+.tier-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+
+.tier-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+
+.tier-meta {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+  min-width: 0;
+}
+
+.tier-meta label {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.tier-meta small {
+  font-size: 0.77rem;
+  color: var(--ink-muted);
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.step-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  background: var(--surface);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stepper input[type="text"] {
+  width: 3.4rem;
+  min-width: 3.4rem;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: var(--surface);
+  padding: 6px 4px;
+}
+
+.sub-details {
+  border-top: 1px dashed var(--line);
+  padding-top: 8px;
+}
+
+.sub-details summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.special-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  margin-top: 6px;
+}
+
+@media (min-width: 600px) {
+  .special-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+.mobile-live-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+  border: 1px solid #c3dacd;
+}
+
+.mobile-live-info {
+  display: grid;
+  gap: 2px;
+}
+
+.mobile-live-label {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.mobile-live-numbers {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mobile-live-numbers strong {
+  font-size: 1.15rem;
+}
+
+.cutoff-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  align-items: end;
+}
+
+@media (min-width: 960px) {
+  .cutoff-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.wage-checker {
+  border-top: 1px dashed var(--line);
+  padding-top: 10px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+
+.wage-checker-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sar-prefix {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  flex-shrink: 0;
+}
+
+.wage-checker-row input[type="text"] {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.credit-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  background: var(--surface-alt);
+  flex-shrink: 0;
+}
+
+.credit-pill.is-full { background: var(--mid-bg); color: var(--mid); }
+.credit-pill.is-half { background: var(--low-bg); color: var(--low); }
+.credit-pill.is-zero { background: var(--red-bg); color: var(--red); }
+
+.eyebrow {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.rate-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.headline-rate {
+  font-size: clamp(2rem, 6vw, 2.6rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.band-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.band-pill.is-red { background: var(--red-bg); color: var(--red); }
+.band-pill.is-low-green { background: var(--low-bg); color: var(--low); }
+.band-pill.is-mid-green { background: var(--mid-bg); color: var(--mid); }
+.band-pill.is-high-green { background: var(--high-bg); color: var(--high); }
+.band-pill.is-platinum { background: var(--plat-bg); color: var(--plat); }
+
+.formula-line {
+  margin: 4px 0 0;
+  font-size: 0.86rem;
+  color: var(--ink-muted);
+}
+
+.gauge-wrap {
+  display: grid;
+  gap: 4px;
+}
+
+.band-track {
+  position: relative;
+  display: flex;
+  height: 14px;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--surface-alt);
+}
+
+.band-track span { display: block; height: 100%; }
+.seg-red { background: #dc8686; }
+.seg-low { background: #e8be6c; }
+.seg-mid { background: #6ab58d; }
+.seg-high { background: #2f855a; }
+.seg-plat { background: #4a658c; }
+
+.band-marker {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 4px;
+  background: var(--ink);
+  border: 1px solid var(--surface);
+  border-radius: 2px;
+  transform: translateX(-50%);
+}
+
+.band-legend {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+}
+
+.visa-box {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--bg);
+  font-size: 0.86rem;
+  border-inline-start: 3px solid var(--accent);
+}
+
+.verdict-line {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.sub-card {
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+  display: grid;
+  gap: 4px;
+}
+
+.sub-heading {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.breakdown {
+  margin: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.bk-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 0.86rem;
+}
+
+.bk-row dt { color: var(--ink-muted); }
+.bk-row dd { margin: 0; font-weight: 600; }
+.bk-total {
+  border-top: 1px dashed var(--line);
+  padding-top: 4px;
+  margin-top: 2px;
+}
+.bk-total dt, .bk-total dd { color: var(--ink); font-weight: 700; }
+
+.plan-list {
+  margin: 0;
+  padding-inline-start: 18px;
+  display: grid;
+  gap: 5px;
+  font-size: 0.86rem;
+}
+
+.action-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: transparent;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: 1;
+}
+
+.btn-secondary {
+  background: var(--surface-alt);
+  color: var(--ink);
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: 1;
+}
+
+.disclaimer {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--ink-muted);
+}
+
+.tabular { font-variant-numeric: tabular-nums; }
+
+dialog {
+  color: inherit;
+  width: min(92vw, 29rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 0;
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #222d254d; }
+dialog form {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+dialog h2 { margin: 0; }
+dialog h3 { margin: 1rem 0 0.25rem; font-size: 0.96rem; }
+dialog p { margin-top: 0.25rem; font-size: 0.9rem; }
+
+.lang-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 0.75rem;
+}
+.lang-row label { font-weight: 600; flex: 0 0 auto; }
+.lang-row #language { flex: 1 1 auto; min-width: min(7.4rem, 100%); max-width: 100%; }
+
+#share {
+  display: block;
+  width: 100%;
+  margin-top: 0.75rem;
+  background: var(--surface-alt);
+  font-weight: 600;
+}
+
+.guide-box {
+  margin-top: 0.9rem;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+.guide-box h3 { margin-top: 0; }
+
+#update[hidden] { display: none; }
+#update {
+  display: block;
+  width: 100%;
+  margin-top: 0.75rem;
+  background: var(--surface-alt);
+}
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: 0.9rem; }
+#offline { display: block; margin-top: 0.75rem; text-align: center; text-decoration: none; }
+
+footer {
+  border-top: 1px solid var(--line);
+  margin-top: 1.25rem;
+  padding-top: 0.9rem;
+  font-size: 0.9rem;
+}
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: 0.2rem; }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center; color: var(--accent); }
+
+#versions { margin-block: 0.9rem; border-block: 1px solid var(--line); }
+#versions summary { display: list-item; margin: 0; padding-block: 10px; min-height: 44px; font-weight: 600; cursor: pointer; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+#pastVersions a, #allVersions {
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--surface-alt); text-decoration: none; padding: 6px 12px;
+  border-radius: 10px; min-height: 44px;
+}
+
+#toast {
+  display: none;
+  position: fixed;
+  inset: max(14px, env(safe-area-inset-top, 0px)) auto auto 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.9rem;
+  max-width: min(92vw, 26rem);
+  box-shadow: 0 6px 20px #0003;
+  align-items: center;
+  gap: 10px;
+}
+#toast:popover-open, #toast.show { display: inline-flex; }
+
+.toast-undo {
+  min-width: 44px;
+  min-height: 36px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #ffffff26;
+  color: var(--surface);
+  border: 1px solid #ffffff44;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+@media (max-width: 599px) {
+  main { gap: 8px; }
+  .card {
+    padding: 10px 12px;
+    gap: 6px;
+  }
+  .card-head { flex-wrap: nowrap; gap: 6px; }
+  .card-title { font-size: 0.92rem; }
+  .region-note { display: none; }
+  .head-actions { flex-wrap: nowrap; flex-shrink: 0; gap: 4px; }
+  .btn-subtle, .btn-subtle-danger {
+    padding: 4px 8px;
+    font-size: 0.78rem;
+  }
+  .select-grid { gap: 6px; }
+  .field { gap: 2px; }
+  .field span { font-size: 0.78rem; }
+  select, input[type="text"] {
+    font-size: 0.88rem;
+    padding: 5px 8px;
+  }
+  .tier-list { gap: 5px; }
+  .tier-row {
+    padding: 4px 8px;
+    gap: 6px;
+  }
+  .tier-meta label {
+    font-size: 0.83rem;
+    line-height: 1.2;
+  }
+  .tier-meta small {
+    font-size: 0.71rem;
+    line-height: 1.15;
+  }
+  .stepper { gap: 3px; }
+  .stepper input[type="text"] {
+    width: 2.6rem;
+    min-width: 2.6rem;
+    padding: 4px 2px;
+  }
+  .sub-details { padding-top: 3px; }
+  .sub-details summary { font-size: 0.82rem; }
+  .mobile-live-bar {
+    padding: 8px 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  @page { size: A4; margin: 14mm; }
+  body {
+    padding: 0;
+    background: #ffffff;
+    color: #000000;
+    display: block;
+  }
+  main { width: 100%; display: block; }
+  .app-header, .tabs, .head-actions, .step-btn, .mobile-live-bar,
+  .action-row, #resetCutoffsBtn, .wage-checker, #help, #toast, dialog {
+    display: none !important;
+  }
+  .print-only {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    border-bottom: 2px solid #222d25;
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+  }
+  .workspace {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .panel {
+    display: grid !important;
+    gap: 10px;
+    break-inside: avoid;
+  }
+  .right-col { position: static; max-height: none; overflow: visible; }
+  .card {
+    border: 1px solid #999;
+    background: #ffffff;
+    padding: 10px;
+    break-inside: avoid;
+  }
+  .sub-details { display: block; }
+}
+
+body.invalid-count #panelResult, body.invalid-count #mobileStatusBar { display: none !important; }
+#panelWorkforce input[aria-invalid="true"] { outline: 2px solid currentColor; }
+</style>
+</head>
+<body>
+  <div id="fatalBanner" class="fatal-banner" role="alert" hidden>
+    <p data-text="fatalMessage">An unexpected error occurred. Your saved numbers stay local.</p>
+    <button id="fatalRecoverBtn" type="button" data-text="fatalRecover">Reset saved inputs &amp; reload</button>
+  </div>
+
+  <main>
+    <header class="app-header">
+      <div class="brand">
+        <strong id="appTitle" data-text="appName">Saudi Nitaqat Estimator</strong>
+        <span class="region-pill" dir="ltr">SA</span>
+        <small class="meta-ver" dir="ltr"><span id="version">v001</span> · Beta by TaiOne</small>
+      </div>
+      <button id="help" type="button" aria-label="Help &amp; Settings" aria-haspopup="dialog">?</button>
+    </header>
+
+    <div id="lawReviewBanner" class="review-banner" role="status" hidden>
+      <svg class="icon-inline" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4m0 4h.01M10.3 3.9L1.8 18.2A1.8 1.8 0 003.4 21h17.2a1.8 1.8 0 001.6-2.8L13.7 3.9a1.9 1.9 0 00-3.4 0z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span data-text="lawReviewBanner">Regulation notice: The scheduled MHRSD review date has passed. Verify the latest Qiwa / ministerial thresholds — estimation remains open.</span>
+    </div>
+
+    <div class="print-only print-banner">
+      <strong data-text="appName">Saudi Nitaqat Estimator</strong>
+      <span id="printHeaderNote" data-text="printHeaderNote">Generated locally · Saudi MHRSD / Qiwa Nitaqat Compliance Estimate (2025–2026)</span>
+    </div>
+
+    <nav class="tabs" role="tablist" aria-label="Sections">
+      <button id="tabWorkforce" type="button" role="tab" aria-selected="true" aria-controls="panelWorkforce" data-text="tabWorkforce">Workforce</button>
+      <button id="tabResult" type="button" role="tab" aria-selected="false" aria-controls="panelResult" data-text="tabResult">Band &amp; Plan</button>
+      <button id="tabCutoffs" type="button" role="tab" aria-selected="false" aria-controls="panelCutoffs" data-text="tabCutoffs">Cutoffs</button>
+    </nav>
+
+    <div class="workspace">
+      <div class="left-col">
+        <section id="panelWorkforce" class="panel is-active" role="tabpanel" aria-labelledby="tabWorkforce">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h1 class="card-title" data-text="workforceTitle">Workforce &amp; Wage Tiers</h1>
+                <p class="region-note" data-text="regionTag">Saudi Arabia · MHRSD / Qiwa Nitaqat</p>
+              </div>
+              <div class="head-actions">
+                <button id="loadSampleBtn" type="button" class="btn-subtle" data-text="loadSample">Load Sample</button>
+                <button id="clearAllBtn" type="button" class="btn-subtle-danger" data-text="clearAll">Clear</button>
+              </div>
+            </div>
+
+            <p id="countError" role="alert" hidden></p>
+            <div class="select-grid">
+              <label class="field">
+                <span data-text="sectorLabel">Economic Activity (Nitaqat Sector)</span>
+                <select id="sectorSelect">
+                  <option value="retail" data-text="sectorRetail">Retail &amp; Wholesale Trade</option>
+                  <option value="construction" data-text="sectorConstruction">Contracting &amp; Construction</option>
+                  <option value="it" data-text="sectorIt">IT, Software &amp; Telecom</option>
+                  <option value="hospitality" data-text="sectorHospitality">Hospitality, Restaurants &amp; Cafes</option>
+                  <option value="manufacturing" data-text="sectorManufacturing">Manufacturing &amp; Industrial</option>
+                  <option value="healthcare" data-text="sectorHealthcare">Healthcare &amp; Private Clinics</option>
+                  <option value="professional" data-text="sectorProfessional">Consulting &amp; Professional Services</option>
+                  <option value="custom" data-text="sectorCustom">Custom Qiwa Cutoffs (%)</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span data-text="regimeLabel">Wage Credit Rule</span>
+                <select id="regimeSelect">
+                  <option value="current" data-text="regimeCurrent">2025–2026 Current (SAR 4,000 full / 3,000 half)</option>
+                  <option value="phase2027" data-text="regimePhase2027">2027+ Preview (SAR 5,000 full / 4,000 half)</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="tier-list">
+              <div class="tier-row">
+                <div class="tier-meta">
+                  <label for="saudiFull" data-text="saudiFullLabel">Saudi Nationals · Full Credit (1.0×)</label>
+                  <small id="saudiFullHint" data-text="saudiFullHintCurrent">GOSI wage ≥ SAR 4,000 / month</small>
+                </div>
+                <div class="stepper" dir="ltr">
+                  <button id="saudiFullMinus" type="button" class="step-btn" aria-label="Decrease full-credit Saudis">−</button>
+                  <input id="saudiFull" type="text" inputmode="numeric" size="1" autocomplete="off" value="14">
+                  <button id="saudiFullPlus" type="button" class="step-btn" aria-label="Increase full-credit Saudis">+</button>
+                </div>
+              </div>
+
+              <div class="tier-row">
+                <div class="tier-meta">
+                  <label for="saudiHalf" data-text="saudiHalfLabel">Saudi Nationals · Half Credit (0.5×)</label>
+                  <small id="saudiHalfHint" data-text="saudiHalfHintCurrent">GOSI wage SAR 3,000 – 3,999 / month</small>
+                </div>
+                <div class="stepper" dir="ltr">
+                  <button id="saudiHalfMinus" type="button" class="step-btn" aria-label="Decrease half-credit Saudis">−</button>
+                  <input id="saudiHalf" type="text" inputmode="numeric" size="1" autocomplete="off" value="4">
+                  <button id="saudiHalfPlus" type="button" class="step-btn" aria-label="Increase half-credit Saudis">+</button>
+                </div>
+              </div>
+
+              <div class="tier-row">
+                <div class="tier-meta">
+                  <label for="saudiZero" data-text="saudiZeroLabel">Saudi Nationals · Uncounted (0×)</label>
+                  <small id="saudiZeroHint" data-text="saudiZeroHintCurrent">Wage &lt; SAR 3,000 / mo (0 numerator, +1 total)</small>
+                </div>
+                <div class="stepper" dir="ltr">
+                  <button id="saudiZeroMinus" type="button" class="step-btn" aria-label="Decrease uncounted Saudis">−</button>
+                  <input id="saudiZero" type="text" inputmode="numeric" size="1" autocomplete="off" value="1">
+                  <button id="saudiZeroPlus" type="button" class="step-btn" aria-label="Increase uncounted Saudis">+</button>
+                </div>
+              </div>
+
+              <div class="tier-row">
+                <div class="tier-meta">
+                  <label for="expatCount" data-text="expatLabel">Non-Saudi Expatriates</label>
+                  <small data-text="expatHint">Counts in total workforce denominator (+1 each)</small>
+                </div>
+                <div class="stepper" dir="ltr">
+                  <button id="expatCountMinus" type="button" class="step-btn" aria-label="Decrease expatriates">−</button>
+                  <input id="expatCount" type="text" inputmode="numeric" size="1" autocomplete="off" value="35">
+                  <button id="expatCountPlus" type="button" class="step-btn" aria-label="Increase expatriates">+</button>
+                </div>
+              </div>
+            </div>
+
+            <details id="specialCreditsDetails" class="sub-details">
+              <summary data-text="specialSummary">Special Credits &amp; Wage Rule (MHRSD)</summary>
+              <div class="special-grid">
+                <label class="field">
+                  <span data-text="disabledLabel">Saudi Employees with Disabilities (4.0×)</span>
+                  <small class="field-hint" data-text="disabledHint">4.0× credit capped at 10% of total workforce (excess counts 1.0×)</small>
+                  <input id="saudiDisabled" type="text" inputmode="numeric" size="1" autocomplete="off" value="0" dir="ltr">
+                </label>
+                <label class="field">
+                  <span data-text="partTimeLabel">Part-Time / Student Saudi Workers (0.5×)</span>
+                  <small class="field-hint" data-text="partTimeHint">Counts as 0.5 weighted Saudi worker</small>
+                  <input id="saudiPartTime" type="text" inputmode="numeric" size="1" autocomplete="off" value="0" dir="ltr">
+                </label>
+              </div>
+            </details>
+
+            <div id="mobileStatusBar" class="mobile-live-bar">
+              <div class="mobile-live-info">
+                <span class="mobile-live-label" data-text="mobileLiveLabel">Live Estimate</span>
+                <div class="mobile-live-numbers">
+                  <strong id="mobileRateVal" class="tabular" dir="ltr">29.63%</strong>
+                  <span id="mobileBandBadge" class="band-pill is-mid-green" data-text="bandMidGreen">Mid Green</span>
+                </div>
+              </div>
+              <button id="goToResultBtn" type="button" class="btn-primary" data-text="viewPlanBtn">View Band &amp; Plan</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="panelCutoffs" class="panel" role="tabpanel" aria-labelledby="tabCutoffs">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-subtitle" data-text="cutoffsTitle">Qiwa Band Cutoffs (%)</h2>
+                <p class="muted-small" data-text="cutoffsHint">Auto-estimated from MHRSD logarithmic curve for workforce size, or edit directly for your exact Qiwa activity.</p>
+              </div>
+              <button id="resetCutoffsBtn" type="button" class="btn-subtle" data-text="resetCutoffs">Reset to Sector Curve</button>
+            </div>
+
+            <div class="cutoff-grid">
+              <label class="field">
+                <span data-text="cutoffLowLabel">Low Green min (%)</span>
+                <input id="cutoffLowGreen" type="text" inputmode="decimal" size="1" autocomplete="off" dir="ltr">
+              </label>
+              <label class="field">
+                <span data-text="cutoffMidLabel">Mid Green min (%)</span>
+                <input id="cutoffMidGreen" type="text" inputmode="decimal" size="1" autocomplete="off" dir="ltr">
+              </label>
+              <label class="field">
+                <span data-text="cutoffHighLabel">High Green min (%)</span>
+                <input id="cutoffHighGreen" type="text" inputmode="decimal" size="1" autocomplete="off" dir="ltr">
+              </label>
+              <label class="field">
+                <span data-text="cutoffPlatLabel">Platinum min (%)</span>
+                <input id="cutoffPlatinum" type="text" inputmode="decimal" size="1" autocomplete="off" dir="ltr">
+              </label>
+            </div>
+
+            <div class="wage-checker">
+              <div class="wage-checker-head">
+                <span class="field-label" data-text="wageCheckTitle">Quick Salary Credit Checker</span>
+              </div>
+              <div class="wage-checker-row">
+                <label class="sr-only" for="wageCheckInput" data-text="wageCheckLabel">Monthly GOSI Basic + Housing (SAR)</label>
+                <span class="sar-prefix" dir="ltr">SAR</span>
+                <input id="wageCheckInput" type="text" inputmode="decimal" size="1" autocomplete="off" value="3500" dir="ltr">
+                <span id="wageCheckBadge" class="credit-pill tabular" dir="ltr">0.5×</span>
+              </div>
+              <p id="wageCheckText" class="muted-small"></p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="right-col">
+        <section id="panelResult" class="panel" role="tabpanel" aria-labelledby="tabResult">
+          <div class="card result-card" aria-live="polite">
+            <div class="result-top">
+              <div>
+                <span class="eyebrow" data-text="resultTitle">Nitaqat Band Estimate</span>
+                <div class="rate-line">
+                  <output id="rateValue" class="headline-rate tabular" dir="ltr">29.63%</output>
+                  <span id="bandBadge" class="band-pill is-mid-green" data-text="bandMidGreen">Mid Green</span>
+                </div>
+                <p class="formula-line"><span data-text="weightedFormula">Weighted Saudis / Total Workforce</span>: <strong id="ratioFraction" class="tabular" dir="ltr">16.0 / 54</strong></p>
+              </div>
+            </div>
+
+            <div class="gauge-wrap" dir="ltr">
+              <div class="band-track" aria-hidden="true">
+                <span class="seg-red" id="segRed"></span>
+                <span class="seg-low" id="segLow"></span>
+                <span class="seg-mid" id="segMid"></span>
+                <span class="seg-high" id="segHigh"></span>
+                <span class="seg-plat" id="segPlat"></span>
+                <span class="band-marker" id="bandMarker"></span>
+              </div>
+              <div class="band-legend tabular">
+                <span id="tickRed">0%</span>
+                <span id="tickLow">23.4%</span>
+                <span id="tickMid">27.9%</span>
+                <span id="tickHigh">33.4%</span>
+                <span id="tickPlat">40.4%</span>
+              </div>
+            </div>
+
+            <p id="visaStatusText" class="visa-box"></p>
+            <p id="bandVerdict" class="verdict-line"></p>
+
+            <div class="sub-card">
+              <h2 class="sub-heading" data-text="breakdownTitle">Weighted Breakdown</h2>
+              <dl class="breakdown">
+                <div class="bk-row"><dt data-text="bkFull">Full-credit Saudis (1.0×)</dt><dd id="bkFullVal" class="tabular" dir="ltr">14 → 14.0</dd></div>
+                <div class="bk-row"><dt data-text="bkHalf">Half-credit Saudis (0.5×)</dt><dd id="bkHalfVal" class="tabular" dir="ltr">4 → 2.0</dd></div>
+                <div class="bk-row"><dt data-text="bkZero">Uncounted Saudis (&lt; floor)</dt><dd id="bkZeroVal" class="tabular" dir="ltr">1 → 0.0</dd></div>
+                <div class="bk-row" id="bkDisabledRow" hidden><dt data-text="bkDisabled">Disabled credit (4.0× capped)</dt><dd id="bkDisabledVal" class="tabular" dir="ltr">0 → 0.0</dd></div>
+                <div class="bk-row" id="bkPartTimeRow" hidden><dt data-text="bkPartTime">Part-time / student (0.5×)</dt><dd id="bkPartTimeVal" class="tabular" dir="ltr">0 → 0.0</dd></div>
+                <div class="bk-row"><dt data-text="bkExpats">Expatriate headcount</dt><dd id="bkExpatsVal" class="tabular" dir="ltr">35</dd></div>
+                <div class="bk-row bk-total"><dt data-text="bkTotalWeighted">Total weighted Saudis</dt><dd id="bkWeightedVal" class="tabular" dir="ltr">16.0</dd></div>
+                <div class="bk-row"><dt data-text="bkTotalWorkforce">Total workforce (denominator)</dt><dd id="bkTotalVal" class="tabular" dir="ltr">54</dd></div>
+              </dl>
+            </div>
+
+            <div class="sub-card">
+              <h2 class="sub-heading" data-text="planTitle">Actionable Next Steps</h2>
+              <ul id="actionPlanList" class="plan-list"></ul>
+            </div>
+
+            <div class="action-row">
+              <button id="printReportBtn" type="button" class="btn-primary">
+                <svg class="icon-inline" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v7H6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span data-text="printReport">Print / A4 PDF</span>
+              </button>
+              <button id="copySummaryBtn" type="button" class="btn-secondary">
+                <svg class="icon-inline" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h11v11H9zM5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span data-text="copySummary">Copy Summary</span>
+              </button>
+            </div>
+          </div>
+
+          <p id="mainDisclaimer" class="disclaimer" data-text="disclaimer"></p>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Settings</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+    <div class="lang-row">
+      <label for="language" data-text="language">Language</label>
+      <select id="language" aria-label="Language"></select>
+    </div>
+    <button id="share" type="button" data-text="share">Share</button>
+
+    <div class="guide-box">
+      <h3 data-text="guideTitle">About Saudi Nitaqat Rules</h3>
+      <p data-html="guide1"></p>
+      <p data-html="guide2"></p>
+      <p data-html="guide3"></p>
+      <p class="disclaimer" data-text="disclaimer"></p>
+    </div>
+
+    <p data-text="fixedVersion"></p>
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=sa-nitaqat-calc&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastMsg"></span>
+    <button id="toastUndo" type="button" class="toast-undo" data-text="undo" hidden>Undo</button>
+  </div>
+<script>
+const RELEASE = 'v002';
+</script>
+<script>
+'use strict';
+
+// (A) Region-locked SA tool: full UI in Arabic (ar) and English (en); other languages fall back to en.
+const messages = {
+  en: {
+    name: 'English',
+    appName: 'Saudi Nitaqat Estimator',
+    regionTag: 'Saudi Arabia · MHRSD / Qiwa Nitaqat',
+    language: 'Language',
+    auto: 'Automatic',
+    help: 'Help & Settings',
+    close: 'Close',
+    share: 'Share',
+    shareCopied: 'App link copied to clipboard.',
+    shareFailed: 'Could not copy. Please share the URL manually.',
+    shareSummary: 'Saudi Nitaqat Estimator — Calculate MHRSD Saudization % (SAR 4,000 / 3,000 wage rule) and check Red to Platinum bands offline.',
+    fatalMessage: 'An unexpected error occurred. Your saved numbers stay local.',
+    fatalRecover: 'Reset saved inputs & reload',
+    lawReviewBanner: 'Regulation notice: The scheduled MHRSD review date has passed. Verify the latest Qiwa / ministerial thresholds — estimation remains open.',
+    tabWorkforce: 'Workforce',
+    tabResult: 'Band & Plan',
+    tabCutoffs: 'Cutoffs',
+    workforceTitle: 'Workforce & Wage Tiers',
+    sectorLabel: 'Economic Activity (Nitaqat Sector)',
+    sectorRetail: 'Retail & Wholesale Trade',
+    sectorConstruction: 'Contracting & Construction',
+    sectorIt: 'IT, Software & Telecom',
+    sectorHospitality: 'Hospitality, Restaurants & Cafes',
+    sectorManufacturing: 'Manufacturing & Industrial',
+    sectorHealthcare: 'Healthcare & Private Clinics',
+    sectorProfessional: 'Consulting & Professional Services',
+    sectorCustom: 'Custom Qiwa Cutoffs (%)',
+    regimeLabel: 'Wage Credit Rule',
+    regimeCurrent: '2025–2026 (≥4,000 / 3,000 SAR)',
+    regimePhase2027: '2027+ Preview (≥5,000 / 4,000 SAR)',
+    saudiFullLabel: 'Saudi Nationals · Full (1.0×)',
+    saudiFullHintCurrent: 'Wage ≥ SAR 4,000 / mo',
+    saudiFullHint2027: 'Wage ≥ SAR 5,000 / mo (2027)',
+    saudiHalfLabel: 'Saudi Nationals · Half (0.5×)',
+    saudiHalfHintCurrent: 'Wage SAR 3,000 – 3,999 / mo',
+    saudiHalfHint2027: 'Wage SAR 4,000 – 4,999 / mo (2027)',
+    saudiZeroLabel: 'Saudi Nationals · Uncounted (0×)',
+    saudiZeroHintCurrent: 'Wage < SAR 3,000 (0 num., +1 total)',
+    saudiZeroHint2027: 'Wage < SAR 4,000 (0 num., +1 total)',
+    expatLabel: 'Non-Saudi Expatriates',
+    expatHint: 'Denominator only (+1 each)',
+    specialSummary: 'Special Credits & Wage Rule (MHRSD)',
+    disabledLabel: 'Saudi Employees with Disabilities (4.0×)',
+    disabledHint: '4.0× credit capped at 10% of total workforce (excess counts 1.0×)',
+    partTimeLabel: 'Part-Time / Student Saudi Workers (0.5×)',
+    partTimeHint: 'Counts as 0.5 weighted Saudi worker',
+    loadSample: 'Load Sample',
+    sampleLoaded: 'Sample Riyadh retail entity loaded.',
+    clearAll: 'Clear',
+    clearedToast: 'Workforce counts cleared.',
+    undo: 'Undo',
+    restoredToast: 'Previous counts restored.',
+    mobileLiveLabel: 'Live Estimate',
+    viewPlanBtn: 'View Band & Plan',
+    resultTitle: 'Nitaqat Band Estimate',
+    weightedFormula: 'Weighted Saudis / Total Workforce',
+    bandRed: 'Red Band',
+    bandLowGreen: 'Low Green',
+    bandMidGreen: 'Mid Green',
+    bandHighGreen: 'High Green',
+    bandPlatinum: 'Platinum',
+    visaRed: 'New work visas, permit renewals, and expat transfers are blocked on Qiwa.',
+    visaLowGreen: 'Meets minimum floor, but exposed to dropping into Red; limited services.',
+    visaMidGreen: 'Standard compliant band: work permit renewals and new visa services active.',
+    visaHighGreen: 'Strong compliance: full Qiwa services and faster visa transfer priority.',
+    visaPlatinum: 'Top Nitaqat tier: maximum visa flexibility and MHRSD priority privileges.',
+    verdictEmpty: 'Enter your workforce counts to estimate your Nitaqat band.',
+    verdictGap: 'Need +{pts} weighted pts ({pct} target) for {band}.',
+    verdictTop: 'Above Platinum threshold ({pct}) with {margin} buffer.',
+    breakdownTitle: 'Weighted Breakdown',
+    bkFull: 'Full-credit Saudis (1.0×)',
+    bkHalf: 'Half-credit Saudis (0.5×)',
+    bkZero: 'Uncounted Saudis (< floor)',
+    bkDisabled: 'Disabled credit (4.0× capped)',
+    bkPartTime: 'Part-time / student (0.5×)',
+    bkExpats: 'Expatriate headcount',
+    bkTotalWeighted: 'Total weighted Saudis',
+    bkTotalWorkforce: 'Total workforce (denominator)',
+    planTitle: 'Actionable Next Steps',
+    planHireNext: 'Hire {n} full-credit Saudi(s) (≥ {minWage}) to reach {band}.',
+    planHireMid: 'Or hire {n} full-credit Saudi(s) directly to reach Mid Green ({pct}).',
+    planUpgradeBoth: 'Upgrade {zero} uncounted + {half} half-credit Saudi(s) to ≥ {minWage} (no headcount increase).',
+    planUpgradeHalfOnly: 'Raise {half} half-credit Saudi(s) to ≥ {minWage} (max {cost}/mo payroll increase) to reach {band}.',
+    planUpgradeZeroOnly: 'Raise {zero} uncounted Saudi(s) to ≥ {minWage} to reach {band} without adding headcount.',
+    planExpatHeadroomMid: 'Expat hiring headroom before dropping below Mid Green: +{n} worker(s).',
+    planExpatHeadroomLow: 'Expat hiring headroom before dropping into Red: +{n} worker(s).',
+    planZeroWarning: 'Note: {n} Saudi worker(s) earn below {halfMin}, adding 0 points while still increasing total headcount.',
+    planNoWorkers: 'Add Saudi and expatriate counts to view tailored hiring or wage-upgrade options.',
+    printReport: 'Print / A4 PDF',
+    copySummary: 'Copy Summary',
+    summaryCopied: 'Nitaqat summary copied.',
+    copyFailed: 'Could not copy summary.',
+    cutoffsTitle: 'Qiwa Band Cutoffs (%)',
+    cutoffsHint: 'Auto-estimated from MHRSD logarithmic curve for workforce size, or edit directly for your exact Qiwa activity.',
+    cutoffLowLabel: 'Low Green min (%)',
+    cutoffMidLabel: 'Mid Green min (%)',
+    cutoffHighLabel: 'High Green min (%)',
+    cutoffPlatLabel: 'Platinum min (%)',
+    resetCutoffs: 'Reset to Sector Curve',
+    cutoffsResetToast: 'Cutoffs synced to sector logarithmic curve.',
+    wageCheckTitle: 'Quick Salary Credit Checker',
+    wageCheckLabel: 'Monthly GOSI Basic + Housing (SAR)',
+    wageCheckFull: 'Full credit: 1.0× Saudi worker (meets ≥ {min}).',
+    wageCheckHalf: 'Half credit: 0.5× Saudi worker. Raise by {gap}/mo to reach full 1.0× credit.',
+    wageCheckZero: 'Uncounted: 0× numerator (+1 denominator). Raise by {gap}/mo for 0.5× or {gapFull}/mo for 1.0×.',
+    disclaimer: 'Estimate only — not formal legal, HR, or tax advice. Based on Saudi MHRSD / Qiwa Nitaqat 2025–2026 rules (SAR 4,000 full / SAR 3,000 half credit); check Qiwa for your exact ISIC4 activity and profession-specific quotas.',
+    disclaimer2027: 'Estimate only — not formal legal, HR, or tax advice. Previewing MHRSD Ministerial Decision 88444 (Apr 25, 2027+): SAR 5,000 full / SAR 4,000 half credit; check Qiwa for exact activity & profession quotas.',
+    guideTitle: 'About Saudi Nitaqat Rules',
+    guide1: '<strong>Wage Rule (2025–2026):</strong> Saudi employees earning <strong>≥ SAR 4,000/mo</strong> on GOSI count as <strong>1.0</strong>; <strong>SAR 3,000–3,999</strong> count as <strong>0.5</strong>; below <strong>SAR 3,000</strong> count as <strong>0</strong> in the numerator while still counting in total headcount.',
+    guide2: '<strong>2027–2028 Transition:</strong> MHRSD Ministerial Decision 88444 raises the full-credit floor to SAR 5,000 (Apr 25, 2027) and SAR 6,000 (Apr 25, 2028). Use the Wage Credit Rule selector to preview 2027 impact.',
+    guide3: '<strong>100% Local & Offline:</strong> All calculations run inside your browser. Zero company or payroll data is ever sent to any server.',
+    printHeaderNote: 'Generated locally · Saudi MHRSD / Qiwa Nitaqat Compliance Estimate (2025–2026)',
+    printHeaderNote2027: 'Generated locally · Saudi MHRSD / Qiwa Nitaqat Estimate (2027+ Wage Rule Preview)',
+    checkUpdate: 'Check for updates and install',
+    checking: 'Checking…',
+    latest: 'Already on the latest version.',
+    updated: 'Updated. Reopen to use the new version.',
+    updateFailed: 'Could not check updates offline.',
+    updates: 'Installed mode: press "Check for updates and install" when online to upgrade.',
+    browserUpdates: 'Browser mode checks for a newer release whenever opened online.',
+    download: 'Download offline HTML',
+    downloadHelp: 'Saves a standalone HTML file that runs completely offline.',
+    fixedVersion: 'Standalone offline HTML copy — does not auto-update even when online.',
+    pastTitle: 'Version history',
+    pastCurrent: 'Current version',
+    pastHint: 'Open or download older verified releases.',
+    openPast: 'Open',
+    savePast: 'Download',
+    pastAll: 'Show all versions',
+    pastLoading: 'Loading…',
+    pastEmpty: 'No older releases archived yet.',
+    pastUnavailable: 'Version history requires an online connection.',
+    installApple: 'In Safari, tap Share and choose Add to Home Screen.',
+    installAndroid: 'In Chrome, open the menu and tap Install app or Add to Home screen.',
+    author: 'Crafted by TaiOne — lightweight local tools.',
+    moreApps: 'More apps by TaiOne ↗',
+    moreAppsAria: 'Open TaiOne Web Apps directory',
+    feedback: 'Report issue / suggestion / wish'
+  },
+  ar: {
+    name: 'العربية',
+    appName: 'حاسبة نطاقات للسعودية',
+    regionTag: 'السعودية · وزارة الموارد البشرية / قوى',
+    language: 'اللغة',
+    auto: 'تلقائي',
+    help: 'المساعدة والإعدادات',
+    close: 'إغلاق',
+    share: 'مشاركة',
+    shareCopied: 'تم نسخ رابط الأداة إلى الحافظة.',
+    shareFailed: 'تعذر النسخ. يرجى مشاركة الرابط يدوياً.',
+    shareSummary: 'حاسبة نطاقات للسعودية — حساب نسبة التوطين (قاعدة أجر 4,000 و3,000 ريال) وتقدير النطاق من الأحمر إلى البلاتيني دون اتصال.',
+    fatalMessage: 'حدث خطأ غير متوقع. بياناتك المحفوظة تبقى محلية على جهازك.',
+    fatalRecover: 'إعادة ضبط المدخلات وإعادة التحميل',
+    lawReviewBanner: 'تنبيه تنظيمي: تجاوز التاريخ المراجعة المجدولة للنظام. يرجى التحقق من أحدث تحديثات قوى ووزارة الموارد البشرية — وتبقى الحاسبة مفتوحة للتقدير.',
+    tabWorkforce: 'القوى العاملة',
+    tabResult: 'النطاق والخطة',
+    tabCutoffs: 'حدود النطاق',
+    workforceTitle: 'أعداد الموظفين والأجور',
+    sectorLabel: 'النشاط الاقتصادي (قطاع نطاقات)',
+    sectorRetail: 'تجارة الجملة والتجزئة',
+    sectorConstruction: 'المقاولات والبناء والتشييد',
+    sectorIt: 'تقنية المعلومات والاتصالات',
+    sectorHospitality: 'الضيافة والمطاعم والمقاهي',
+    sectorManufacturing: 'التصنيع والأنشطة الصناعية',
+    sectorHealthcare: 'الرعاية الصحية والعيادات الخاصة',
+    sectorProfessional: 'الاستشارات والخدمات المهنية',
+    sectorCustom: 'حدود قوى مخصصة (%)',
+    regimeLabel: 'قاعدة احتساب الأجر',
+    regimeCurrent: 'قاعدة 2025–2026 · 4,000 كامل',
+    regimePhase2027: 'معاينة 2027+ · 5,000 كامل',
+    saudiFullLabel: 'سعوديون · احتساب كامل (\u20661.0×\u2069)',
+    saudiFullHintCurrent: 'الأجر بالتأمينات \u2066≥ 4,000\u2069 ريال/شهر',
+    saudiFullHint2027: 'الأجر بالتأمينات \u2066≥ 5,000\u2069 ريال/شهر (2027)',
+    saudiHalfLabel: 'سعوديون · نصف موظف (\u20660.5×\u2069)',
+    saudiHalfHintCurrent: 'الأجر \u20663,000 – 3,999\u2069 ريال/شهر',
+    saudiHalfHint2027: 'الأجر \u20664,000 – 4,999\u2069 ريال/شهر (2027)',
+    saudiZeroLabel: 'سعوديون · غير محتسب (\u20660×\u2069)',
+    saudiZeroHintCurrent: 'أقل من 3,000 ريال (\u20660\u2069 بالبسط، \u2066+1\u2069 إجمالي)',
+    saudiZeroHint2027: 'أقل من 4,000 ريال (\u20660\u2069 بالبسط، \u2066+1\u2069 إجمالي)',
+    expatLabel: 'الموظفون الوافدون',
+    expatHint: 'ضمن إجمالي القوى العاملة (\u2066+1\u2069)',
+    specialSummary: 'الاحتسابات الخاصة وقاعدة الأجر',
+    disabledLabel: 'سعوديون من ذوي الإعاقة (4.0×)',
+    disabledHint: 'يُحسب بـ 4 نقاط بحد أقصى 10% من إجمالي المنشأة (والزائد بـ 1.0×)',
+    partTimeLabel: 'سعوديون بدوام جزئي أو طلاب (0.5×)',
+    partTimeHint: 'يُحتسب كل موظف بنصف نقطة (0.5×)',
+    loadSample: 'تحميل مثال',
+    sampleLoaded: 'تم تحميل مثال واقعي لمنشأة تجارية في الرياض.',
+    clearAll: 'مسح',
+    clearedToast: 'تم مسح أعداد الموظفين.',
+    undo: 'تراجع',
+    restoredToast: 'تمت استعادة الأعداد السابقة.',
+    mobileLiveLabel: 'النتيجة الفورية',
+    viewPlanBtn: 'عرض النطاق',
+    resultTitle: 'تقدير نطاق المنشأة',
+    weightedFormula: 'الموزونون السعوديون / إجمالي العمالة',
+    bandRed: 'النطاق الأحمر',
+    bandLowGreen: 'الأخضر المنخفض',
+    bandMidGreen: 'الأخضر المتوسط',
+    bandHighGreen: 'الأخضر المرتفع',
+    bandPlatinum: 'النطاق البلاتيني',
+    visaRed: 'إيقاف إصدار التأشيرات وتجديد رخص العمل ونقل خدمات الوافدين في قوى.',
+    visaLowGreen: 'يلبي الحد الأدنى فقط ومعرض للهبوط إلى الأحمر؛ خدمات مقيدة نسبياً.',
+    visaMidGreen: 'امتثال قياسي مستقر: تجديد الرخص وإصدار التأشيرات الجديدة متاح.',
+    visaHighGreen: 'امتثال قوي: كامل خدمات قوى وأولوية أعلى في نقل الخدمات.',
+    visaPlatinum: 'أعلى فئة في نطاقات: مرونة قصوى في التأشيرات وأولوية لدى الوزارة.',
+    verdictEmpty: 'أدخل أعداد الموظفين لتقدير نسبة التوطين والنطاق.',
+    verdictGap: 'تحتاج \u2066+{pts}\u2069 نقطة موزونة (هدف \u2066{pct}\u2069) للوصول إلى {band}.',
+    verdictTop: 'تتجاوز حد البلاتيني (\u2066{pct}\u2069) بهامش أمان \u2066{margin}\u2069.',
+    breakdownTitle: 'تفصيل النقاط الموزونة',
+    bkFull: 'سعوديون باحتساب كامل (\u20661.0×\u2069)',
+    bkHalf: 'سعوديون بنصف احتساب (\u20660.5×\u2069)',
+    bkZero: 'سعوديون دون حد الأجر (\u20660×\u2069)',
+    bkDisabled: 'ذوو الإعاقة (\u20664.0×\u2069 ضمن السقف)',
+    bkPartTime: 'دوام جزئي / طلاب (\u20660.5×\u2069)',
+    bkExpats: 'العمالة الوافدة',
+    bkTotalWeighted: 'إجمالي السعوديين الموزونين',
+    bkTotalWorkforce: 'إجمالي القوى العاملة (المقام)',
+    planTitle: 'خطوات التحسين المقترحة',
+    planHireNext: 'توظيف {n} سعودي(ين) باحتساب كامل (\u2066≥ {minWage}\u2069) للوصول إلى {band}.',
+    planHireMid: 'أو توظيف {n} سعودي(ين) باحتساب كامل للوصول مباشرة إلى الأخضر المتوسط (\u2066{pct}\u2069).',
+    planUpgradeBoth: 'رفع أجر {zero} موظف غير محتسب + {half} بنصف احتساب إلى \u2066≥ {minWage}\u2069 (دون زيادة المقام).',
+    planUpgradeHalfOnly: 'رفع أجر {half} موظف بنصف احتساب إلى \u2066≥ {minWage}\u2069 (بحد أقصى \u2066{cost}\u2069/شهر) للوصول إلى {band}.',
+    planUpgradeZeroOnly: 'رفع أجر {zero} موظف دون الحد إلى \u2066≥ {minWage}\u2069 للوصول إلى {band} دون توظيف إضافي.',
+    planExpatHeadroomMid: 'الحد الأقصى لاستقدام وافدين قبل النزول عن الأخضر المتوسط: \u2066+{n}\u2069 موظف.',
+    planExpatHeadroomLow: 'الحد الأقصى لاستقدام وافدين قبل الدخول في الأحمر: \u2066+{n}\u2069 موظف.',
+    planZeroWarning: 'تنبيه: يوجد {n} موظف سعودي بأجر أقل من {halfMin} لا يضيفون نقاطاً ويزيدون المقام.',
+    planNoWorkers: 'أدخل أعداد السعوديين والوافدين لعرض خيارات التوظيف ورفع الأجور.',
+    printReport: 'طباعة / PDF A4',
+    copySummary: 'نسخ الملخص',
+    summaryCopied: 'تم نسخ ملخص نطاقات.',
+    copyFailed: 'تعذر نسخ الملخص.',
+    cutoffsTitle: 'حدود النطاقات في قوى (%)',
+    cutoffsHint: 'تُحسب تلقائياً وفق المعادلة اللوغاريتمية للقطاع، أو عدّلها يدوياً لتطابق صفحة قوى لمنشأتك.',
+    cutoffLowLabel: 'بداية الأخضر المنخفض (%)',
+    cutoffMidLabel: 'بداية الأخضر المتوسط (%)',
+    cutoffHighLabel: 'بداية الأخضر المرتفع (%)',
+    cutoffPlatLabel: 'بداية البلاتيني (%)',
+    resetCutoffs: 'إعادة ضبط حسب القطاع',
+    cutoffsResetToast: 'تمت مزامنة الحدود مع منحنى القطاع.',
+    wageCheckTitle: 'فحص سريع لوزن الراتب',
+    wageCheckLabel: 'الأجر الشهري بالتأمينات (أساسي + سكن بالريال)',
+    wageCheckFull: 'احتساب كامل: 1.0× (يحقق ≥ {min}).',
+    wageCheckHalf: 'نصف احتساب: 0.5×. ارفع الراتب بمقدار {gap}/شهر ليُحتسب 1.0× كاملاً.',
+    wageCheckZero: 'غير محتسب: 0× بالبسط (+1 بالمقام). يلزم زيادة {gap}/شهر لـ 0.5× أو {gapFull}/شهر لـ 1.0×.',
+    disclaimer: 'للاستئناس والتقدير المحلي فقط — لا يُعد استشارة قانونية أو عمالية رسمية. مبني على قواعد نطاقات \u20662025–2026\u2069 بوزارة الموارد البشرية (\u20664,000 / 3,000\u2069 ريال)؛ راجع منصة قوى للنشاط الدقيق ونسب التوطين المهني.',
+    disclaimer2027: 'للاستئناس والتقدير المحلي فقط — لا يُعد استشارة قانونية أو عمالية رسمية. معاينة تدرج القرار الوزاري \u206688444\u2069 (\u20662027+\u2069): \u20665,000 / 4,000\u2069 ريال؛ راجع منصة قوى للنشاط الدقيق.',
+    guideTitle: 'نبذة عن ضوابط نطاقات',
+    guide1: '<strong>قاعدة الأجر (2025–2026):</strong> الموظف السعودي بأجر تأميني <strong>≥ 4,000 ريال</strong> يُحتسب <strong>1.0</strong>؛ من <strong>3,000 إلى 3,999 ريال</strong> يُحتسب <strong>0.5</strong>؛ وأقل من <strong>3,000 ريال</strong> يُحتسب <strong>0</strong> في البسط مع بقائه في إجمالي العمالة.',
+    guide2: '<strong>تدرج 2027–2028:</strong> يرفع القرار الوزاري 88444 حد الاحتساب الكامل إلى 5,000 ريال (25 أبريل 2027) ثم 6,000 ريال (25 أبريل 2028). يمكنك معاينة أثر 2027 من قائمة قاعدة الأجر.',
+    guide3: '<strong>محلي 100% ودون اتصال:</strong> تتم جميع الحسابات داخل متصفحك ولا يتم إرسال أي بيانات منشأة أو رواتب إلى أي خادم.',
+    printHeaderNote: 'تقرير تقديري محلي · امتثال نطاقات — وزارة الموارد البشرية / قوى (\u20662025–2026\u2069)',
+    printHeaderNote2027: 'تقرير تقديري محلي · معاينة قاعدة أجور نطاقات (\u20662027+\u2069) — وزارة الموارد البشرية / قوى',
+    checkUpdate: 'التحقق من التحديثات والتثبيت',
+    checking: 'جارٍ التحقق…',
+    latest: 'أنت تستخدم أحدث إصدار بالفعل.',
+    updated: 'تم التحديث. أعد الفتح لاستخدام الإصدار الجديد.',
+    updateFailed: 'تعذر التحقق من التحديثات دون اتصال.',
+    updates: 'وضع التطبيق المثبّت: اضغط «التحقق من التحديثات والتثبيت» عند الاتصال للتحديث.',
+    browserUpdates: 'يتحقق وضع المتصفح من وجود إصدار أحدث عند الفتح مع توفر الإنترنت.',
+    download: 'تنزيل نسخة HTML دون اتصال',
+    downloadHelp: 'يحفظ ملف HTML مستقلاً يعمل بالكامل دون إنترنت.',
+    fixedVersion: 'نسخة HTML مستقلة — لا تتحدث تلقائياً حتى عند الاتصال بالإنترنت.',
+    pastTitle: 'سجل الإصدارات',
+    pastCurrent: 'الإصدار الحالي',
+    pastHint: 'افتح أو نزّل الإصدارات السابقة الموثقة.',
+    openPast: 'فتح',
+    savePast: 'تنزيل',
+    pastAll: 'عرض كل الإصدارات',
+    pastLoading: 'جارٍ التحميل…',
+    pastEmpty: 'لا توجد إصدارات أقدم مؤرشفة بعد.',
+    pastUnavailable: 'سجل الإصدارات يتطلب اتصالاً بالإنترنت.',
+    installApple: 'في Safari، اضغط مشاركة ثم «إضافة إلى الشاشة الرئيسية».',
+    installAndroid: 'في Chrome، افتح القائمة واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».',
+    author: 'صُمم بواسطة TaiOne — أدوات محلية خفيفة.',
+    moreApps: 'المزيد من تطبيقات TaiOne ↗',
+    moreAppsAria: 'فتح دليل تطبيقات TaiOne',
+    feedback: 'إبلاغ عن مشكلة / اقتراح / أمنية'
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag || typeof tag !== 'string') return null;
+  const clean = tag.trim().toLowerCase().replaceAll('_', '-');
+  if (clean === 'ar' || clean.startsWith('ar-')) return 'ar';
+  if (clean === 'en' || clean.startsWith('en-')) return 'en';
+  return null;
+}
+
+function detectLanguage(list, fallback) {
+  const primary = Array.isArray(list) && list.length ? list[0] : fallback;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module === 'object' && module.exports) {
+  module.exports = { messages, matchLanguage, detectLanguage };
+}
+</script>
+<script>
+'use strict';
+
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) {
+    module.exports = api;
+  }
+  root.NitaqatCalc = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  const LAW_META = Object.freeze({
+    region: 'SA',
+    taxYear: '2025-2026',
+    effectiveFrom: '2025-01-01',
+    reviewDue: '2027-04-25',
+    authority: 'Ministry of Human Resources and Social Development (MHRSD) / Qiwa',
+    officialUrl: 'https://www.hrsd.gov.sa/'
+  });
+
+  // Wage thresholds stored in integer halalas (1 SAR = 100 halalas) for zero-drift comparisons.
+  const REGIMES = Object.freeze({
+    current: Object.freeze({
+      id: 'current',
+      fullMinHalalas: 400000, // SAR 4,000.00
+      halfMinHalalas: 300000  // SAR 3,000.00
+    }),
+    phase2027: Object.freeze({
+      id: 'phase2027',
+      fullMinHalalas: 500000, // SAR 5,000.00 (Ministerial Decision 88444, Apr 25 2027)
+      halfMinHalalas: 400000  // SAR 4,000.00
+    })
+  });
+
+  // Representative MHRSD Nitaqat Mutawar logarithmic curves: y = max(floor, m * ln(x) + c)
+  // Users can pick a sector preset or enter exact Qiwa thresholds directly.
+  const SECTORS = Object.freeze({
+    retail: Object.freeze({
+      id: 'retail',
+      m: 3.6,
+      c: [9.0, 13.5, 19.0, 26.0],
+      floors: [12, 16, 22, 28]
+    }),
+    construction: Object.freeze({
+      id: 'construction',
+      m: 2.4,
+      c: [2.0, 5.5, 10.0, 16.0],
+      floors: [5, 8, 13, 19]
+    }),
+    it: Object.freeze({
+      id: 'it',
+      m: 3.8,
+      c: [10.5, 15.0, 21.0, 28.0],
+      floors: [15, 20, 26, 33]
+    }),
+    hospitality: Object.freeze({
+      id: 'hospitality',
+      m: 3.2,
+      c: [6.5, 11.0, 16.5, 23.0],
+      floors: [10, 14, 20, 26]
+    }),
+    manufacturing: Object.freeze({
+      id: 'manufacturing',
+      m: 3.0,
+      c: [5.0, 9.5, 15.0, 21.5],
+      floors: [8, 12, 18, 24]
+    }),
+    healthcare: Object.freeze({
+      id: 'healthcare',
+      m: 3.5,
+      c: [9.5, 14.0, 20.0, 27.0],
+      floors: [12, 17, 23, 30]
+    }),
+    professional: Object.freeze({
+      id: 'professional',
+      m: 4.0,
+      c: [12.0, 16.5, 22.5, 30.0],
+      floors: [15, 20, 26, 34]
+    }),
+    custom: Object.freeze({
+      id: 'custom',
+      m: 0,
+      c: [20, 25, 30, 38],
+      floors: [20, 25, 30, 38]
+    })
+  });
+
+  const BANDS = Object.freeze(['red', 'low-green', 'mid-green', 'high-green', 'platinum']);
+
+  function parseReviewDueUtc(isoDate = LAW_META.reviewDue) {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(isoDate || '').trim());
+    if (!match) return Number.POSITIVE_INFINITY;
+    return Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 0, 0, 0, 0);
+  }
+
+  function isLawReviewDue(nowMs = Date.now()) {
+    const dueMs = parseReviewDueUtc(LAW_META.reviewDue);
+    return Number.isFinite(nowMs) && nowMs >= dueMs;
+  }
+
+  function parseCount(raw) {
+    const digits = String(raw ?? '').trim().replace(/[٠-٩]/g, c => String(c.charCodeAt(0) - 0x660));
+    return /^[0-9]+$/.test(digits) && Number(digits) <= 999999 ? Number(digits) : null;
+  }
+
+  function clampInt(val, min = 0, max = 999999) {
+    const n = Number.parseInt(String(val ?? '').replace(/[^\d-]/g, ''), 10);
+    if (!Number.isFinite(n)) return min;
+    return Math.min(max, Math.max(min, n));
+  }
+
+  function parseSarHalalas(raw) {
+    if (typeof raw === 'number') {
+      if (!Number.isFinite(raw) || raw < 0) return 0;
+      return Math.min(99999999900, Math.round(raw * 100));
+    }
+    const cleaned = String(raw ?? '').replace(/[^\d.,]/g, '').trim();
+    if (!cleaned) return 0;
+    const lastDot = cleaned.lastIndexOf('.');
+    const lastComma = cleaned.lastIndexOf(',');
+    let normalized = cleaned;
+    if (lastComma > lastDot && cleaned.length - lastComma <= 3) {
+      normalized = cleaned.replaceAll('.', '').replace(',', '.');
+    } else {
+      normalized = cleaned.replaceAll(',', '');
+    }
+    const parsed = Number.parseFloat(normalized);
+    if (!Number.isFinite(parsed) || parsed < 0) return 0;
+    return Math.min(99999999900, Math.round(parsed * 100));
+  }
+
+  function formatSar(halalas, showDecimals = false) {
+    const safe = Math.max(0, Math.round(Number(halalas) || 0));
+    const sar = safe / 100;
+    const digits = showDecimals || (safe % 100 !== 0) ? 2 : 0;
+    return 'SAR ' + sar.toLocaleString('en-US', {
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits
+    });
+  }
+
+  function parsePctBps(raw, fallbackBps = 0) {
+    if (typeof raw === 'number') {
+      if (!Number.isFinite(raw)) return fallbackBps;
+      return Math.min(10000, Math.max(0, Math.round(raw * 100)));
+    }
+    const cleaned = String(raw ?? '').replace(/[^\d.,]/g, '').replace(',', '.').trim();
+    if (!cleaned) return fallbackBps;
+    const num = Number.parseFloat(cleaned);
+    if (!Number.isFinite(num)) return fallbackBps;
+    return Math.min(10000, Math.max(0, Math.round(num * 100)));
+  }
+
+  function formatPctFromBps(bps) {
+    const safe = Math.max(0, Math.round(bps));
+    return (safe % 10 === 0 ? (safe / 100).toFixed(1) : (safe / 100).toFixed(2)) + '%';
+  }
+
+  function formatCutoffInputFromBps(bps) {
+    const safe = Math.max(0, Math.round(bps));
+    return safe % 10 === 0 ? (safe / 100).toFixed(1) : (safe / 100).toFixed(2);
+  }
+
+  function classifyWage(salaryHalalas, regimeId = 'current') {
+    const regime = REGIMES[regimeId] || REGIMES.current;
+    const halalas = Math.max(0, Math.round(Number(salaryHalalas) || 0));
+    if (halalas >= regime.fullMinHalalas) {
+      return {
+        tier: 'full',
+        weightTenths: 10,
+        gapToHalfHalalas: 0,
+        gapToFullHalalas: 0,
+        regime
+      };
+    }
+    if (halalas >= regime.halfMinHalalas) {
+      return {
+        tier: 'half',
+        weightTenths: 5,
+        gapToHalfHalalas: 0,
+        gapToFullHalalas: regime.fullMinHalalas - halalas,
+        regime
+      };
+    }
+    return {
+      tier: 'zero',
+      weightTenths: 0,
+      gapToHalfHalalas: regime.halfMinHalalas - halalas,
+      gapToFullHalalas: regime.fullMinHalalas - halalas,
+      regime
+    };
+  }
+
+  function computeSectorCutoffsBps(sectorId, totalWorkforce) {
+    const sector = SECTORS[sectorId] || SECTORS.retail;
+    if (sector.id === 'custom') {
+      return {
+        lowGreenBps: sector.floors[0] * 100,
+        midGreenBps: sector.floors[1] * 100,
+        highGreenBps: sector.floors[2] * 100,
+        platinumBps: sector.floors[3] * 100
+      };
+    }
+    const x = Math.max(1, totalWorkforce);
+    const lnx = Math.log(x);
+    const raw = sector.c.map((cVal, idx) => {
+      const pct = Math.max(sector.floors[idx], sector.m * lnx + cVal);
+      return Math.min(9900, Math.max(0, Math.round(pct * 10) * 10));
+    });
+    return normalizeCutoffsBps({
+      lowGreenBps: raw[0],
+      midGreenBps: raw[1],
+      highGreenBps: raw[2],
+      platinumBps: raw[3]
+    });
+  }
+
+  function normalizeCutoffsBps(cutoffs) {
+    const low = Math.min(9700, Math.max(100, Math.round(cutoffs.lowGreenBps ?? 1500)));
+    const mid = Math.min(9800, Math.max(low + 100, Math.round(cutoffs.midGreenBps ?? 2000)));
+    const high = Math.min(9900, Math.max(mid + 100, Math.round(cutoffs.highGreenBps ?? 2600)));
+    const plat = Math.min(10000, Math.max(high + 100, Math.round(cutoffs.platinumBps ?? 3300)));
+    return { lowGreenBps: low, midGreenBps: mid, highGreenBps: high, platinumBps: plat };
+  }
+
+  function fullCreditHiresNeeded(weightedTenths, totalWorkforce, targetBps) {
+    if (targetBps <= 0) return 0;
+    if (weightedTenths * 1000 >= targetBps * totalWorkforce) return 0;
+    if (targetBps >= 10000) return null;
+    let h = Math.ceil((targetBps * totalWorkforce - weightedTenths * 1000) / (10000 - targetBps));
+    if (h < 0) h = 0;
+    while ((weightedTenths + 10 * h) * 1000 < targetBps * (totalWorkforce + h)) h++;
+    while (h > 0 && (weightedTenths + 10 * (h - 1)) * 1000 >= targetBps * (totalWorkforce + (h - 1))) h--;
+    return h;
+  }
+
+  function maxAdditionalExpats(weightedTenths, totalWorkforce, floorBps) {
+    if (totalWorkforce <= 0 || floorBps <= 0) return 0;
+    if (weightedTenths * 1000 < floorBps * totalWorkforce) return 0;
+    let e = Math.floor((weightedTenths * 1000) / floorBps) - totalWorkforce;
+    if (e < 0) e = 0;
+    while (weightedTenths * 1000 >= floorBps * (totalWorkforce + e + 1)) e++;
+    while (e > 0 && weightedTenths * 1000 < floorBps * (totalWorkforce + e)) e--;
+    return e;
+  }
+
+  function computeUpgradePlan(weightedTenths, totalWorkforce, saudiHalf, saudiZero, targetBps, regime) {
+    if (totalWorkforce <= 0 || weightedTenths * 1000 >= targetBps * totalWorkforce) {
+      return { possible: true, upgradeZero: 0, upgradeHalf: 0, neededTenths: 0, minMonthlyCostHalalas: 0 };
+    }
+    const minWeightedTenths = Math.ceil((targetBps * totalWorkforce) / 1000);
+    let deficitTenths = Math.max(0, minWeightedTenths - weightedTenths);
+    while ((weightedTenths + deficitTenths) * 1000 < targetBps * totalWorkforce) deficitTenths++;
+
+    // Upgrading an existing half-credit Saudi adds +5 tenths for at most (fullMin - halfMin) SAR/mo.
+    // Upgrading an existing zero-credit Saudi adds +10 tenths (1.0 point), costing at least (fullMin - (halfMin - 100)) if just below 3k, or fullMin/2.
+    // Prioritize upgrading half-credit workers first when 1 half upgrade (<= SAR 1,000/mo) covers a 0.5 deficit, otherwise zero-credit (+1.0).
+    let rem = deficitTenths;
+    let upZero = 0;
+    let upHalf = 0;
+    const availHalf = saudiHalf;
+    const availZero = saudiZero;
+
+    if (rem % 10 === 5 && availHalf > 0) {
+      upHalf += 1;
+      rem -= 5;
+    }
+    while (rem >= 10 && upZero < availZero) {
+      upZero += 1;
+      rem -= 10;
+    }
+    while (rem > 0 && upHalf < availHalf) {
+      upHalf += 1;
+      rem = Math.max(0, rem - 5);
+    }
+    while (rem > 0 && upZero < availZero) {
+      upZero += 1;
+      rem = Math.max(0, rem - 10);
+    }
+
+    const possible = rem === 0;
+    // Conservative min/max monthly payroll impact estimate per upgrade in integer halalas:
+    // Half -> Full max gap is (fullMin - halfMin) = SAR 1,000; Zero -> Full min gap is > SAR 1,000.
+    const stepPerHalfHalalas = regime.fullMinHalalas - regime.halfMinHalalas;
+    const stepPerZeroMinHalalas = regime.fullMinHalalas - regime.halfMinHalalas + 100; // at least SAR 1,000.01
+    const minMonthlyCostHalalas = upHalf * 100 + upZero * stepPerZeroMinHalalas;
+    const maxHalfCostHalalas = upHalf * stepPerHalfHalalas;
+
+    return {
+      possible,
+      upgradeZero: upZero,
+      upgradeHalf: upHalf,
+      neededTenths: deficitTenths,
+      minMonthlyCostHalalas,
+      maxHalfCostHalalas
+    };
+  }
+
+  function evaluateNitaqat(rawInput = {}) {
+    const saudiFull = clampInt(rawInput.saudiFull, 0);
+    const saudiHalf = clampInt(rawInput.saudiHalf, 0);
+    const saudiZero = clampInt(rawInput.saudiZero, 0);
+    const expats = clampInt(rawInput.expats, 0);
+    const saudiDisabled = clampInt(rawInput.saudiDisabled, 0);
+    const saudiPartTime = clampInt(rawInput.saudiPartTime, 0);
+    const regimeId = rawInput.regimeId === 'phase2027' ? 'phase2027' : 'current';
+    const regime = REGIMES[regimeId];
+    const sectorId = SECTORS[rawInput.sectorId] ? rawInput.sectorId : 'retail';
+
+    const totalSaudis = saudiFull + saudiHalf + saudiZero + saudiDisabled + saudiPartTime;
+    const totalWorkforce = totalSaudis + expats;
+
+    // MHRSD disability multiplier cap: up to 10% of total workforce (or 1 if workforce < 10) counts at 4.0x; excess counts at 1.0x.
+    const disabledCap = totalWorkforce >= 10 ? Math.floor(totalWorkforce / 10) : (totalWorkforce > 0 ? 1 : 0);
+    const disabledAt4x = Math.min(saudiDisabled, disabledCap);
+    const disabledAt1x = Math.max(0, saudiDisabled - disabledAt4x);
+
+    const fullPtsTenths = saudiFull * 10;
+    const halfPtsTenths = saudiHalf * 5;
+    const disabledPtsTenths = disabledAt4x * 40 + disabledAt1x * 10;
+    const partTimePtsTenths = saudiPartTime * 5;
+    const weightedTenths = fullPtsTenths + halfPtsTenths + disabledPtsTenths + partTimePtsTenths;
+
+    const cutoffs = sectorId === 'custom' && rawInput.customCutoffsBps
+      ? normalizeCutoffsBps(rawInput.customCutoffsBps)
+      : computeSectorCutoffsBps(sectorId, totalWorkforce);
+
+    // Exact integer comparison: (weightedTenths / (10 * totalWorkforce)) * 10000 >= cutoffBps
+    // Equivalent to: weightedTenths * 1000 >= cutoffBps * totalWorkforce
+    let band = 'red';
+    if (totalWorkforce > 0) {
+      const lhs = weightedTenths * 1000;
+      if (lhs >= cutoffs.platinumBps * totalWorkforce) band = 'platinum';
+      else if (lhs >= cutoffs.highGreenBps * totalWorkforce) band = 'high-green';
+      else if (lhs >= cutoffs.midGreenBps * totalWorkforce) band = 'mid-green';
+      else if (lhs >= cutoffs.lowGreenBps * totalWorkforce) band = 'low-green';
+      else band = 'red';
+    }
+
+    const ratePct = totalWorkforce > 0 ? (weightedTenths * 10) / totalWorkforce : 0;
+    const rateBps = totalWorkforce > 0 ? Math.round((weightedTenths * 1000) / totalWorkforce) : 0;
+
+    // Next tier target & Safe Mid-Green target
+    const nextBandMap = {
+      'red': { band: 'low-green', targetBps: cutoffs.lowGreenBps },
+      'low-green': { band: 'mid-green', targetBps: cutoffs.midGreenBps },
+      'mid-green': { band: 'high-green', targetBps: cutoffs.highGreenBps },
+      'high-green': { band: 'platinum', targetBps: cutoffs.platinumBps },
+      'platinum': null
+    };
+    const nextTarget = nextBandMap[band];
+    const hiresForNext = nextTarget ? fullCreditHiresNeeded(weightedTenths, totalWorkforce, nextTarget.targetBps) : 0;
+    const hiresForMidGreen = band === 'red'
+      ? fullCreditHiresNeeded(weightedTenths, totalWorkforce, cutoffs.midGreenBps)
+      : (band === 'low-green' ? hiresForNext : 0);
+
+    const upgradePlanNext = nextTarget
+      ? computeUpgradePlan(weightedTenths, totalWorkforce, saudiHalf, saudiZero, nextTarget.targetBps, regime)
+      : null;
+
+    const expatHeadroomLow = maxAdditionalExpats(weightedTenths, totalWorkforce, cutoffs.lowGreenBps);
+    const expatHeadroomMid = maxAdditionalExpats(weightedTenths, totalWorkforce, cutoffs.midGreenBps);
+
+    return {
+      sectorId,
+      regimeId,
+      regime,
+      counts: {
+        saudiFull,
+        saudiHalf,
+        saudiZero,
+        expats,
+        saudiDisabled,
+        saudiPartTime,
+        totalSaudis,
+        totalWorkforce
+      },
+      weights: {
+        fullPtsTenths,
+        halfPtsTenths,
+        disabledPtsTenths,
+        disabledAt4x,
+        disabledAt1x,
+        disabledCap,
+        partTimePtsTenths,
+        weightedTenths
+      },
+      ratePct,
+      rateBps,
+      band,
+      cutoffs,
+      nextTarget,
+      hiresForNext,
+      hiresForMidGreen,
+      upgradePlanNext,
+      expatHeadroomLow,
+      expatHeadroomMid
+    };
+  }
+
+  return {
+    LAW_META,
+    REGIMES,
+    SECTORS,
+    BANDS,
+    parseReviewDueUtc,
+    isLawReviewDue,
+    parseCount,
+    clampInt,
+    parseSarHalalas,
+    formatSar,
+    parsePctBps,
+    formatPctFromBps,
+    formatCutoffInputFromBps,
+    classifyWage,
+    computeSectorCutoffsBps,
+    normalizeCutoffsBps,
+    fullCreditHiresNeeded,
+    maxAdditionalExpats,
+    evaluateNitaqat
+  };
+});
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const LANG_KEY = 'sa-nitaqat-calc.language';
+const STATE_KEY = 'sa-nitaqat-calc.state.v1';
+const SCHEMA_VERSION = 1;
+
+const language = el('language');
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+const toastMsg = el('toastMsg');
+const toastUndo = el('toastUndo');
+
+let toastTimer = 0;
+let undoHandler = null;
+let currentLang = 'en';
+let isDirtySinceLoad = false;
+
+function hideToast() {
+  clearTimeout(toastTimer);
+  undoHandler = null;
+  if (toastUndo) toastUndo.hidden = true;
+  if (!toast) return;
+  toast.classList.remove('show');
+  if (typeof toast.hidePopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  }
+}
+
+function showToast(message, durationMs = 1800, onUndo = null) {
+  if (!toast || !toastMsg) return;
+  clearTimeout(toastTimer);
+  toastMsg.textContent = String(message ?? '');
+  if (typeof onUndo === 'function') {
+    undoHandler = onUndo;
+    if (toastUndo) toastUndo.hidden = false;
+  } else {
+    undoHandler = null;
+    if (toastUndo) toastUndo.hidden = true;
+  }
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(hideToast, onUndo ? 4500 : durationMs);
+}
+
+if (toastUndo) {
+  toastUndo.onclick = () => {
+    const fn = undoHandler;
+    hideToast();
+    if (fn) fn();
+  };
+}
+
+function showFatalBanner() {
+  const banner = el('fatalBanner');
+  if (banner) banner.hidden = false;
+}
+
+window.addEventListener('error', showFatalBanner);
+window.addEventListener('unhandledrejection', showFatalBanner);
+
+const {
+  LAW_META,
+  REGIMES,
+  SECTORS,
+  isLawReviewDue,
+  parseCount,
+  clampInt,
+  parseSarHalalas,
+  formatSar,
+  parsePctBps,
+  formatPctFromBps,
+  formatCutoffInputFromBps,
+  classifyWage,
+  computeSectorCutoffsBps,
+  normalizeCutoffsBps,
+  evaluateNitaqat
+} = window.NitaqatCalc;
+
+function sampleState() {
+  return {
+    schemaVersion: SCHEMA_VERSION,
+    activeTab: 'workforce',
+    sectorId: 'retail',
+    regimeId: 'current',
+    saudiFull: 14,
+    saudiHalf: 4,
+    saudiZero: 1,
+    expats: 35,
+    saudiDisabled: 0,
+    saudiPartTime: 0,
+    customCutoffsBps: computeSectorCutoffsBps('retail', 54),
+    wageCheckSar: '3500'
+  };
+}
+
+function loadState() {
+  const fallback = sampleState();
+  try {
+    const raw = localStorage.getItem('archive:sa-nitaqat-calc:v002:' + STATE_KEY);
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return fallback;
+    return {
+      schemaVersion: SCHEMA_VERSION,
+      activeTab: ['workforce', 'result', 'cutoffs'].includes(parsed.activeTab) ? parsed.activeTab : 'workforce',
+      sectorId: SECTORS[parsed.sectorId] ? parsed.sectorId : 'retail',
+      regimeId: parsed.regimeId === 'phase2027' ? 'phase2027' : 'current',
+      saudiFull: clampInt(parsed.saudiFull, 0),
+      saudiHalf: clampInt(parsed.saudiHalf, 0),
+      saudiZero: clampInt(parsed.saudiZero, 0),
+      expats: clampInt(parsed.expats, 0),
+      saudiDisabled: clampInt(parsed.saudiDisabled, 0),
+      saudiPartTime: clampInt(parsed.saudiPartTime, 0),
+      customCutoffsBps: parsed.customCutoffsBps
+        ? normalizeCutoffsBps(parsed.customCutoffsBps)
+        : computeSectorCutoffsBps('retail', 54),
+      wageCheckSar: typeof parsed.wageCheckSar === 'string' ? parsed.wageCheckSar : '3500'
+    };
+  } catch {
+    return fallback;
+  }
+}
+
+let state = loadState();
+
+function saveState() {
+  try {
+    localStorage.setItem('archive:sa-nitaqat-calc:v002:' + STATE_KEY, JSON.stringify(state));
+  } catch {}
+}
+
+function isSafeToReload() {
+  return !isDirtySinceLoad;
+}
+window.isSafeToReload = isSafeToReload;
+
+el('fatalRecoverBtn').onclick = () => {
+  try { localStorage.removeItem('archive:sa-nitaqat-calc:v002:' + STATE_KEY); } catch {}
+  state = sampleState();
+  saveState();
+  const banner = el('fatalBanner');
+  if (banner) banner.hidden = true;
+  syncInputsFromState();
+  renderAll();
+};
+
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem('archive:sa-nitaqat-calc:v002:' + LANG_KEY)); } catch {}
+el('version').textContent = RELEASE;
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+function bandTextKey(band) {
+  switch (band) {
+    case 'red': return 'bandRed';
+    case 'low-green': return 'bandLowGreen';
+    case 'mid-green': return 'bandMidGreen';
+    case 'high-green': return 'bandHighGreen';
+    case 'platinum': return 'bandPlatinum';
+    default: return 'bandRed';
+  }
+}
+
+function visaTextKey(band) {
+  switch (band) {
+    case 'red': return 'visaRed';
+    case 'low-green': return 'visaLowGreen';
+    case 'mid-green': return 'visaMidGreen';
+    case 'high-green': return 'visaHighGreen';
+    case 'platinum': return 'visaPlatinum';
+    default: return 'visaRed';
+  }
+}
+
+function formatTenths(tenths) {
+  return (tenths / 10).toFixed(1);
+}
+
+function fillTemplate(str, vars) {
+  return String(str).replace(/\{(\w+)\}/g, (_, k) => (vars[k] !== undefined ? String(vars[k]) : ''));
+}
+
+function translate() {
+  const code = choice || detectLanguage(navigator.languages, navigator.language);
+  currentLang = messages[code] ? code : 'en';
+  const t = messages[currentLang];
+  document.documentElement.lang = currentLang;
+  document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close']) el(id).setAttribute('aria-label', t[id]);
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (t[key] !== undefined) node.textContent = t[key];
+  }
+  for (const node of document.querySelectorAll('[data-html]')) {
+    const key = node.dataset.html;
+    if (t[key] !== undefined) node.innerHTML = t[key];
+  }
+  const moreApps = el('moreApps');
+  if (moreApps) moreApps.setAttribute('aria-label', t.moreAppsAria);
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: 'sa-nitaqat-calc', v: ver, lang: currentLang });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+  renderAll();
+}
+
+function syncInputsFromState() {
+  el('sectorSelect').value = state.sectorId;
+  el('regimeSelect').value = state.regimeId;
+  el('saudiFull').value = String(state.saudiFull);
+  el('saudiHalf').value = String(state.saudiHalf);
+  el('saudiZero').value = String(state.saudiZero);
+  el('expatCount').value = String(state.expats);
+  el('saudiDisabled').value = String(state.saudiDisabled);
+  el('saudiPartTime').value = String(state.saudiPartTime);
+  el('wageCheckInput').value = state.wageCheckSar;
+}
+
+function setActiveTab(tabName) {
+  state.activeTab = tabName;
+  const map = {
+    workforce: { tab: el('tabWorkforce'), panel: el('panelWorkforce') },
+    result: { tab: el('tabResult'), panel: el('panelResult') },
+    cutoffs: { tab: el('tabCutoffs'), panel: el('panelCutoffs') }
+  };
+  for (const [key, pair] of Object.entries(map)) {
+    const active = key === tabName;
+    pair.tab.setAttribute('aria-selected', active ? 'true' : 'false');
+    pair.panel.classList.toggle('is-active', active);
+  }
+}
+
+function renderWageHints(t) {
+  const is2027 = state.regimeId === 'phase2027';
+  el('saudiFullHint').textContent = is2027 ? t.saudiFullHint2027 : t.saudiFullHintCurrent;
+  el('saudiHalfHint').textContent = is2027 ? t.saudiHalfHint2027 : t.saudiHalfHintCurrent;
+  el('saudiZeroHint').textContent = is2027 ? t.saudiZeroHint2027 : t.saudiZeroHintCurrent;
+}
+
+function renderWageChecker(t) {
+  const halalas = parseSarHalalas(el('wageCheckInput').value);
+  const info = classifyWage(halalas, state.regimeId);
+  const pill = el('wageCheckBadge');
+  const textEl = el('wageCheckText');
+  pill.className = 'credit-pill tabular ' + (info.tier === 'full' ? 'is-full' : info.tier === 'half' ? 'is-half' : 'is-zero');
+  pill.textContent = info.tier === 'full' ? '1.0×' : info.tier === 'half' ? '0.5×' : '0×';
+
+  if (info.tier === 'full') {
+    textEl.textContent = fillTemplate(t.wageCheckFull, { min: formatSar(info.regime.fullMinHalalas) });
+  } else if (info.tier === 'half') {
+    textEl.textContent = fillTemplate(t.wageCheckHalf, { gap: formatSar(info.gapToFullHalalas) });
+  } else {
+    textEl.textContent = fillTemplate(t.wageCheckZero, {
+      gap: formatSar(info.gapToHalfHalalas),
+      gapFull: formatSar(info.gapToFullHalalas)
+    });
+  }
+}
+
+function renderGauge(res) {
+  const { cutoffs, ratePct } = res;
+  const maxScale = Math.max(55, Math.ceil(cutoffs.platinumBps / 100) + 12, Math.ceil(ratePct) + 6);
+  const pLow = cutoffs.lowGreenBps / 100;
+  const pMid = cutoffs.midGreenBps / 100;
+  const pHigh = cutoffs.highGreenBps / 100;
+  const pPlat = cutoffs.platinumBps / 100;
+
+  el('segRed').style.width = ((pLow / maxScale) * 100).toFixed(2) + '%';
+  el('segLow').style.width = (((pMid - pLow) / maxScale) * 100).toFixed(2) + '%';
+  el('segMid').style.width = (((pHigh - pMid) / maxScale) * 100).toFixed(2) + '%';
+  el('segHigh').style.width = (((pPlat - pHigh) / maxScale) * 100).toFixed(2) + '%';
+  el('segPlat').style.width = (Math.max(0, (maxScale - pPlat) / maxScale) * 100).toFixed(2) + '%';
+
+  const markerPct = Math.min(99, Math.max(1, (ratePct / maxScale) * 100));
+  el('bandMarker').style.left = markerPct.toFixed(2) + '%';
+
+  el('tickRed').textContent = '0%';
+  el('tickLow').textContent = formatPctFromBps(cutoffs.lowGreenBps);
+  el('tickMid').textContent = formatPctFromBps(cutoffs.midGreenBps);
+  el('tickHigh').textContent = formatPctFromBps(cutoffs.highGreenBps);
+  el('tickPlat').textContent = formatPctFromBps(cutoffs.platinumBps);
+}
+
+function renderAll() {
+  const t = messages[currentLang] || messages.en;
+
+  // Check R130 reviewDue banner
+  const reviewBanner = el('lawReviewBanner');
+  if (reviewBanner) reviewBanner.hidden = !isLawReviewDue();
+
+  const is2027 = state.regimeId === 'phase2027';
+  const mainDisc = el('mainDisclaimer');
+  if (mainDisc) mainDisc.textContent = is2027 ? t.disclaimer2027 : t.disclaimer;
+  const printNote = el('printHeaderNote');
+  if (printNote) printNote.textContent = is2027 ? t.printHeaderNote2027 : t.printHeaderNote;
+
+  renderWageHints(t);
+  renderWageChecker(t);
+
+  const invalid = ['saudiFull','saudiHalf','saudiZero','expatCount','saudiDisabled','saudiPartTime'].filter(id => {
+    const field = el(id);
+    const bad = parseCount(field.value) === null;
+    field.setAttribute('aria-invalid', String(bad));
+    return bad;
+  });
+  const blocked = invalid.length > 0;
+  document.body.classList.toggle('invalid-count', blocked);
+  el('countError').hidden = !blocked;
+  el('countError').textContent = !blocked ? '' : currentLang === 'ar'
+    ? 'أدخل عدداً صحيحاً من 0 إلى 999999 في كل خانة. استخدم 0 عند عدم وجود موظفين.'
+    : 'Enter whole numbers from 0 to 999999. Use 0 for an empty group.';
+  for (const id of ['tabResult','goToResultBtn','printReportBtn','copySummaryBtn']) el(id).disabled = blocked;
+  if (blocked) {
+    for (const id of ['bandBadge','mobileBandBadge','rateValue','mobileRateVal','ratioFraction']) el(id).textContent = '';
+    return;
+  }
+
+  const res = evaluateNitaqat(state);
+  const { counts, weights, cutoffs } = res;
+
+  // Sync cutoff inputs unless currently focused
+  const cutoffFields = [
+    ['cutoffLowGreen', cutoffs.lowGreenBps],
+    ['cutoffMidGreen', cutoffs.midGreenBps],
+    ['cutoffHighGreen', cutoffs.highGreenBps],
+    ['cutoffPlatinum', cutoffs.platinumBps]
+  ];
+  for (const [id, bps] of cutoffFields) {
+    const inp = el(id);
+    if (document.activeElement !== inp) {
+      inp.value = formatCutoffInputFromBps(bps);
+    }
+  }
+
+  const pctStr = res.ratePct.toFixed(2) + '%';
+  const bandLabel = t[bandTextKey(res.band)];
+  const bandClass = 'band-pill is-' + res.band;
+
+  el('rateValue').textContent = pctStr;
+  el('bandBadge').textContent = bandLabel;
+  el('bandBadge').className = bandClass;
+  el('mobileRateVal').textContent = pctStr;
+  el('mobileBandBadge').textContent = bandLabel;
+  el('mobileBandBadge').className = bandClass;
+
+  el('ratioFraction').textContent = `${formatTenths(weights.weightedTenths)} / ${counts.totalWorkforce}`;
+  renderGauge(res);
+
+  el('visaStatusText').textContent = t[visaTextKey(res.band)];
+
+  if (counts.totalWorkforce === 0) {
+    el('bandVerdict').textContent = t.verdictEmpty;
+  } else if (res.nextTarget) {
+    const minWeightedTenths = Math.ceil((res.nextTarget.targetBps * counts.totalWorkforce) / 1000);
+    const gapTenths = Math.max(1, minWeightedTenths - weights.weightedTenths);
+    el('bandVerdict').textContent = fillTemplate(t.verdictGap, {
+      pts: formatTenths(gapTenths),
+      pct: formatPctFromBps(res.nextTarget.targetBps),
+      band: t[bandTextKey(res.nextTarget.band)]
+    });
+  } else {
+    const marginPct = Math.max(0, res.ratePct - cutoffs.platinumBps / 100).toFixed(2) + '%';
+    el('bandVerdict').textContent = fillTemplate(t.verdictTop, {
+      pct: formatPctFromBps(cutoffs.platinumBps),
+      margin: marginPct
+    });
+  }
+
+  // Breakdown
+  el('bkFullVal').textContent = `${counts.saudiFull} → ${formatTenths(weights.fullPtsTenths)}`;
+  el('bkHalfVal').textContent = `${counts.saudiHalf} → ${formatTenths(weights.halfPtsTenths)}`;
+  el('bkZeroVal').textContent = `${counts.saudiZero} → 0.0`;
+  el('bkExpatsVal').textContent = String(counts.expats);
+  el('bkWeightedVal').textContent = formatTenths(weights.weightedTenths);
+  el('bkTotalVal').textContent = String(counts.totalWorkforce);
+
+  const disRow = el('bkDisabledRow');
+  if (counts.saudiDisabled > 0) {
+    disRow.hidden = false;
+    el('bkDisabledVal').textContent = `${counts.saudiDisabled} (${weights.disabledAt4x}×4 + ${weights.disabledAt1x}×1) → ${formatTenths(weights.disabledPtsTenths)}`;
+  } else {
+    disRow.hidden = true;
+  }
+  const ptRow = el('bkPartTimeRow');
+  if (counts.saudiPartTime > 0) {
+    ptRow.hidden = false;
+    el('bkPartTimeVal').textContent = `${counts.saudiPartTime} → ${formatTenths(weights.partTimePtsTenths)}`;
+  } else {
+    ptRow.hidden = true;
+  }
+
+  // Action Plan
+  const planList = el('actionPlanList');
+  planList.innerHTML = '';
+  const items = [];
+  const fullWageStr = formatSar(res.regime.fullMinHalalas);
+  const halfWageStr = formatSar(res.regime.halfMinHalalas);
+
+  if (counts.totalWorkforce === 0) {
+    items.push(t.planNoWorkers);
+  } else {
+    if (res.nextTarget && res.hiresForNext !== null && res.hiresForNext > 0) {
+      items.push(fillTemplate(t.planHireNext, {
+        n: res.hiresForNext,
+        minWage: fullWageStr,
+        band: t[bandTextKey(res.nextTarget.band)]
+      }));
+    }
+    if (res.band === 'red' && res.hiresForMidGreen !== null && res.hiresForMidGreen > res.hiresForNext) {
+      items.push(fillTemplate(t.planHireMid, {
+        n: res.hiresForMidGreen,
+        pct: formatPctFromBps(cutoffs.midGreenBps)
+      }));
+    }
+    if (res.nextTarget && res.upgradePlanNext && res.upgradePlanNext.possible) {
+      const up = res.upgradePlanNext;
+      if (up.upgradeZero > 0 && up.upgradeHalf > 0) {
+        items.push(fillTemplate(t.planUpgradeBoth, {
+          zero: up.upgradeZero,
+          half: up.upgradeHalf,
+          minWage: fullWageStr
+        }));
+      } else if (up.upgradeHalf > 0) {
+        items.push(fillTemplate(t.planUpgradeHalfOnly, {
+          half: up.upgradeHalf,
+          minWage: fullWageStr,
+          cost: formatSar(up.maxHalfCostHalalas),
+          band: t[bandTextKey(res.nextTarget.band)]
+        }));
+      } else if (up.upgradeZero > 0) {
+        items.push(fillTemplate(t.planUpgradeZeroOnly, {
+          zero: up.upgradeZero,
+          minWage: fullWageStr,
+          band: t[bandTextKey(res.nextTarget.band)]
+        }));
+      }
+    }
+    if (res.band !== 'red') {
+      if (res.band !== 'low-green') {
+        items.push(fillTemplate(t.planExpatHeadroomMid, { n: res.expatHeadroomMid }));
+      }
+      items.push(fillTemplate(t.planExpatHeadroomLow, { n: res.expatHeadroomLow }));
+    }
+    if (counts.saudiZero > 0) {
+      items.push(fillTemplate(t.planZeroWarning, {
+        n: counts.saudiZero,
+        halfMin: halfWageStr
+      }));
+    }
+  }
+
+  for (const text of items) {
+    const li = document.createElement('li');
+    li.textContent = text;
+    planList.appendChild(li);
+  }
+}
+
+function bindCountInput(inputId, minusId, plusId, key) {
+  const inp = el(inputId);
+  const updateVal = nextVal => {
+    isDirtySinceLoad = true;
+    state[key] = clampInt(nextVal, 0);
+    inp.value = String(state[key]);
+    saveState();
+    renderAll();
+  };
+  inp.addEventListener('input', () => {
+    isDirtySinceLoad = true;
+    const count = parseCount(inp.value);
+    if (count === null) { renderAll(); return; }
+    state[key] = count;
+    saveState();
+    renderAll();
+  });
+  inp.setAttribute('aria-describedby', 'countError');
+  inp.addEventListener('blur', () => {
+    if (parseCount(inp.value) !== null) inp.value = String(state[key]);
+  });
+  if (minusId) {
+    el(minusId).onclick = () => updateVal(state[key] - 1);
+  }
+  if (plusId) {
+    el(plusId).onclick = () => updateVal(state[key] + 1);
+  }
+}
+
+bindCountInput('saudiFull', 'saudiFullMinus', 'saudiFullPlus', 'saudiFull');
+bindCountInput('saudiHalf', 'saudiHalfMinus', 'saudiHalfPlus', 'saudiHalf');
+bindCountInput('saudiZero', 'saudiZeroMinus', 'saudiZeroPlus', 'saudiZero');
+bindCountInput('expatCount', 'expatCountMinus', 'expatCountPlus', 'expats');
+bindCountInput('saudiDisabled', null, null, 'saudiDisabled');
+bindCountInput('saudiPartTime', null, null, 'saudiPartTime');
+
+el('sectorSelect').onchange = e => {
+  isDirtySinceLoad = true;
+  const nextSector = e.target.value;
+  if (nextSector === 'custom' && state.sectorId !== 'custom') {
+    const total = state.saudiFull + state.saudiHalf + state.saudiZero + state.expats + state.saudiDisabled + state.saudiPartTime;
+    state.customCutoffsBps = computeSectorCutoffsBps(state.sectorId, total);
+  }
+  state.sectorId = nextSector;
+  saveState();
+  renderAll();
+};
+
+el('regimeSelect').onchange = e => {
+  isDirtySinceLoad = true;
+  state.regimeId = e.target.value === 'phase2027' ? 'phase2027' : 'current';
+  saveState();
+  renderAll();
+};
+
+function bindCutoffInput(id, field) {
+  const inp = el(id);
+  inp.addEventListener('input', () => {
+    isDirtySinceLoad = true;
+    if (state.sectorId !== 'custom') {
+      const total = state.saudiFull + state.saudiHalf + state.saudiZero + state.expats + state.saudiDisabled + state.saudiPartTime;
+      state.customCutoffsBps = computeSectorCutoffsBps(state.sectorId, total);
+      state.sectorId = 'custom';
+      el('sectorSelect').value = 'custom';
+    }
+    const bps = parsePctBps(inp.value, state.customCutoffsBps[field]);
+    state.customCutoffsBps = { ...state.customCutoffsBps, [field]: bps };
+    saveState();
+    renderAll();
+  });
+  inp.addEventListener('blur', () => {
+    state.customCutoffsBps = normalizeCutoffsBps(state.customCutoffsBps);
+    saveState();
+    renderAll();
+  });
+}
+
+bindCutoffInput('cutoffLowGreen', 'lowGreenBps');
+bindCutoffInput('cutoffMidGreen', 'midGreenBps');
+bindCutoffInput('cutoffHighGreen', 'highGreenBps');
+bindCutoffInput('cutoffPlatinum', 'platinumBps');
+
+el('resetCutoffsBtn').onclick = () => {
+  if (state.sectorId === 'custom') state.sectorId = 'retail';
+  const total = state.saudiFull + state.saudiHalf + state.saudiZero + state.expats + state.saudiDisabled + state.saudiPartTime;
+  state.customCutoffsBps = computeSectorCutoffsBps(state.sectorId, total);
+  el('sectorSelect').value = state.sectorId;
+  saveState();
+  renderAll();
+  showToast((messages[currentLang] || messages.en).cutoffsResetToast);
+};
+
+el('wageCheckInput').addEventListener('input', () => {
+  state.wageCheckSar = el('wageCheckInput').value;
+  saveState();
+  renderWageChecker(messages[currentLang] || messages.en);
+});
+
+el('loadSampleBtn').onclick = () => {
+  const prev = structuredClone(state);
+  state = sampleState();
+  saveState();
+  syncInputsFromState();
+  renderAll();
+  const t = messages[currentLang] || messages.en;
+  showToast(t.sampleLoaded, 4500, () => {
+    state = prev;
+    saveState();
+    syncInputsFromState();
+    renderAll();
+    showToast(t.restoredToast);
+  });
+};
+
+el('clearAllBtn').onclick = () => {
+  const prev = structuredClone(state);
+  state.saudiFull = 0;
+  state.saudiHalf = 0;
+  state.saudiZero = 0;
+  state.expats = 0;
+  state.saudiDisabled = 0;
+  state.saudiPartTime = 0;
+  saveState();
+  syncInputsFromState();
+  renderAll();
+  const t = messages[currentLang] || messages.en;
+  showToast(t.clearedToast, 4500, () => {
+    state = prev;
+    saveState();
+    syncInputsFromState();
+    renderAll();
+    showToast(t.restoredToast);
+  });
+};
+
+el('tabWorkforce').onclick = () => { setActiveTab('workforce'); saveState(); };
+el('tabResult').onclick = () => { setActiveTab('result'); saveState(); };
+el('tabCutoffs').onclick = () => { setActiveTab('cutoffs'); saveState(); };
+el('goToResultBtn').onclick = () => { setActiveTab('result'); saveState(); };
+
+el('printReportBtn').onclick = () => {
+  if (typeof window.print === 'function') window.print();
+};
+
+el('copySummaryBtn').onclick = async () => {
+  const t = messages[currentLang] || messages.en;
+  const res = evaluateNitaqat(state);
+  const is2027 = state.regimeId === 'phase2027';
+  const summary = [
+    `${t.appName} (${is2027 ? '2027+ Preview' : LAW_META.taxYear})`,
+    `${t[bandTextKey(res.band)]}: ${res.ratePct.toFixed(2)}% (${formatTenths(res.weights.weightedTenths)} / ${res.counts.totalWorkforce})`,
+    `${t.bkFull}: ${res.counts.saudiFull} | ${t.bkHalf}: ${res.counts.saudiHalf} | ${t.bkZero}: ${res.counts.saudiZero} | ${t.bkExpats}: ${res.counts.expats}`,
+    el('bandVerdict').textContent,
+    is2027 ? t.disclaimer2027 : t.disclaimer
+  ].join('\n');
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(summary);
+      showToast(t.summaryCopied);
+      return;
+    }
+    const area = document.createElement('textarea');
+    area.value = summary;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.append(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    area.remove();
+    showToast(ok ? t.summaryCopied : t.copyFailed);
+  } catch {
+    showToast(t.copyFailed);
+  }
+};
+
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem('archive:sa-nitaqat-calc:v002:' + LANG_KEY, choice);
+    else localStorage.removeItem('archive:sa-nitaqat-calc:v002:' + LANG_KEY);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+
+window.addEventListener('languagechange', () => {
+  if (!choice) translate();
+});
+
+el('help').onclick = () => dialog.showModal();
+
+const shareBtn = el('share');
+if (shareBtn) {
+  shareBtn.onclick = async () => {
+    const t = messages[currentLang] || messages.en;
+    const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
+    const title = t.appName;
+    const text = url ? `${t.shareSummary}\n${url}` : t.shareSummary;
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share(url ? { title, text: t.shareSummary, url } : { title, text: t.shareSummary });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        await navigator.clipboard.writeText(text);
+        showToast(t.shareCopied);
+        return;
+      }
+      const area = document.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.append(area);
+      area.select();
+      const ok = document.execCommand('copy');
+      area.remove();
+      showToast(ok ? t.shareCopied : t.shareFailed);
+    } catch {
+      showToast(t.shareFailed);
+    }
+  };
+}
+
+syncInputsFromState();
+setActiveTab(state.activeTab);
+translate();
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'sa-nitaqat-calc-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown',event=>{
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey===event.metaKey || event.key.toLowerCase()!=='s') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>

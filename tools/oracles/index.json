@@ -1,0 +1,761 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "sa-nitaqat-calc",
+  "cases": [
+    {
+      "id": "SA-NIT-CASE1-20-5FULL",
+      "kind": "official-example",
+      "origin": "official-example",
+      "ruleVersion": "sa-nitaqat-2025-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "LAW-SPEC S1 (hrsd.gov.sa)",
+        "LAW-SPEC Section 4 Case 1"
+      ],
+      "input": {
+        "saudiFull": "5",
+        "saudiHalf": "0",
+        "saudiZero": "0",
+        "expats": "15",
+        "saudiDisabled": "0",
+        "saudiPartTime": "0",
+        "sectorId": "retail",
+        "regimeId": "current"
+      },
+      "expected": {
+        "totalWorkforce": "20",
+        "weightedTenths": "50",
+        "rateBps": "2500"
+      },
+      "derivation": [
+        "Total GOSI workforce = 5 full-weight Saudis + 15 expats = 20.",
+        "Weighted Saudis = 5 * 1.0 = 5.0 (50 tenths).",
+        "Saudization % = (5 / 20) * 100 = 25.00% (2500 bps)."
+      ]
+    },
+    {
+      "id": "SA-NIT-CASE2-20-4HALF",
+      "kind": "official-example",
+      "origin": "official-example",
+      "ruleVersion": "sa-nitaqat-2025-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "LAW-SPEC S1 (hrsd.gov.sa)",
+        "LAW-SPEC Section 4 Case 2"
+      ],
+      "input": {
+        "saudiFull": "0",
+        "saudiHalf": "4",
+        "saudiZero": "0",
+        "expats": "16",
+        "saudiDisabled": "0",
+        "saudiPartTime": "0",
+        "sectorId": "retail",
+        "regimeId": "current"
+      },
+      "expected": {
+        "totalWorkforce": "20",
+        "weightedTenths": "20",
+        "rateBps": "1000"
+      },
+      "derivation": [
+        "4 Saudis earning SAR 3,500 count at 0.5 weight each => 4 * 0.5 = 2.0 weighted Saudis (20 tenths).",
+        "Total workforce = 4 + 16 = 20.",
+        "Saudization % = (2.0 / 20) * 100 = 10.00% (1000 bps)."
+      ]
+    },
+    {
+      "id": "SA-NIT-CASE3-20-2ZERO",
+      "kind": "official-example",
+      "origin": "official-example",
+      "ruleVersion": "sa-nitaqat-2025-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "LAW-SPEC S1 (hrsd.gov.sa)",
+        "LAW-SPEC Section 4 Case 3"
+      ],
+      "input": {
+        "saudiFull": "0",
+        "saudiHalf": "0",
+        "saudiZero": "2",
+        "expats": "18",
+        "saudiDisabled": "0",
+        "saudiPartTime": "0",
+        "sectorId": "retail",
+        "regimeId": "current"
+      },
+      "expected": {
+        "totalWorkforce": "20",
+        "weightedTenths": "0",
+        "rateBps": "0",
+        "band": "red"
+      },
+      "derivation": [
+        "2 Saudis earning < SAR 3,000 contribute 0.0 weight to the numerator while still counting in denominator (2 + 18 = 20).",
+        "Saudization % = 0 / 20 = 0.00% (Red band)."
+      ]
+    },
+    {
+      "id": "SA-NIT-CASE4-10-2FULL-2HALF",
+      "kind": "official-example",
+      "origin": "official-example",
+      "ruleVersion": "sa-nitaqat-2025-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "LAW-SPEC S1 (hrsd.gov.sa)",
+        "LAW-SPEC Section 4 Case 4"
+      ],
+      "input": {
+        "saudiFull": "2",
+        "saudiHalf": "2",
+        "saudiZero": "0",
+        "expats": "6",
+        "saudiDisabled": "0",
+        "saudiPartTime": "0",
+        "sectorId": "retail",
+        "regimeId": "current"
+      },
+      "expected": {
+        "totalWorkforce": "10",
+        "weightedTenths": "30",
+        "rateBps": "3000"
+      },
+      "derivation": [
+        "Weighted Saudis = 2 * 1.0 + 2 * 0.5 = 3.0 (30 tenths).",
+        "Total workforce = 2 + 2 + 6 = 10.",
+        "Saudization % = 3.0 / 10 = 30.00% (3000 bps)."
+      ]
+    },
+    {
+      "id": "SA-NIT-CASE5-HIRES-TARGET-30",
+      "kind": "official-example",
+      "origin": "official-example",
+      "ruleVersion": "sa-nitaqat-2025-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "LAW-SPEC S1 (hrsd.gov.sa)",
+        "LAW-SPEC S2 (qiwa.sa)",
+        "LAW-SPEC Section 4 Case 5"
+      ],
+      "input": {
+        "saudiFull": "4",
+        "saudiHalf": "0",
+        "saudiZero": "0",
+        "expats": "16",
+        "saudiDisabled": "0",
+        "saudiPartTime": "0",
+        "sectorId": "retail",
+        "regimeId": "current",
+        "targetRatioBps": "3000"
+      },
+      "expected": {
+        "totalWorkforce": "20",
+        "weightedTenths": "40",
+        "rateBps": "2000",
+        "hiresForTargetPossible": true,
+        "hiresForTarget": "3"
+      },
+      "derivation": [
+        "Current ratio = 4 / 20 = 20.00%; target = 30.00% (0.30).",
+        "Check h=2: 6/22 = 27.27% < 30%. Check h=3: 7/23 = 30.43% >= 30%.",
+        "Exact formula: ceil((0.30 * 20 - 4) / (1 - 0.30)) = ceil(2 / 0.7) = 3 full-weight Saudi hires."
+      ]
+    },
+    {
+      "id": "SA-NIT-RIYADH-RETAIL-SAMPLE",
+      "kind": "historical-regression",
+      "origin": "historical-regression",
+      "ruleVersion": "sa-nitaqat-2025-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "LAW-SPEC S1 (hrsd.gov.sa)",
+        "sa-nitaqat-calc/tools/verify.mjs"
+      ],
+      "input": {
+        "saudiFull": "14",
+        "saudiHalf": "4",
+        "saudiZero": "1",
+        "expats": "35",
+        "saudiDisabled": "0",
+        "saudiPartTime": "0",
+        "sectorId": "retail",
+        "regimeId": "current"
+      },
+      "expected": {
+        "totalWorkforce": "54",
+        "weightedTenths": "160",
+        "rateBps": "2963",
+        "lowGreenBps": "2340",
+        "midGreenBps": "2790",
+        "highGreenBps": "3340",
+        "platinumBps": "4040",
+        "band": "mid-green",
+        "expatHeadroomLow": "14",
+        "expatHeadroomMid": "3"
+      },
+      "derivation": [
+        "14*1.0 + 4*0.5 + 1*0.0 = 16.0 weighted / 54 total = 29.6296% -> 29.63% (2963 bps).",
+        "Retail curve ln(54) = 3.988984; 3.6*ln(54) = 14.36034 -> rounded to 0.1% = 14.4% -> cutoffs 23.4% / 27.9% / 33.4% / 40.4%.",
+        "29.63% sits in Mid Green [27.9%, 33.4%).",
+        "Expat headroom: floor(160000 / 2340) - 54 = 68 - 54 = 14; floor(160000 / 2790) - 54 = 57 - 54 = 3."
+      ]
+    },
+    {
+      "id": "SA-NIT-RED-CUSTOM-NO-UPGRADE",
+      "kind": "historical-regression",
+      "origin": "historical-regression",
+      "ruleVersion": "sa-nitaqat-2025-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "LAW-SPEC S1 (hrsd.gov.sa)",
+        "sa-nitaqat-calc/tools/verify.mjs"
+      ],
+      "input": {
+        "saudiFull": "5",
+        "saudiHalf": "2",
+        "saudiZero": "1",
+        "expats": "42",
+        "saudiDisabled": "0",
+        "saudiPartTime": "0",
+        "sectorId": "custom",
+        "regimeId": "current",
+        "customLowGreenBps": "2000",
+        "customMidGreenBps": "2500",
+        "customHighGreenBps": "3000",
+        "customPlatinumBps": "3800"
+      },
+      "expected": {
+        "totalWorkforce": "50",
+        "weightedTenths": "60",
+        "band": "red",
+        "hiresForNext": "5",
+        "upgradePossible": false,
+        "upgradeZero": "1",
+        "upgradeHalf": "2"
+      },
+      "derivation": [
+        "Weighted = 5*1.0 + 2*0.5 + 1*0 = 6.0 / 50 = 12.0% < 20.0% => Red.",
+        "Hires to reach 20.0%: (6 + 5) / (50 + 5) = 11 / 55 = 20.0% exact => 5 hires.",
+        "Upgrade deficit = 10.0 - 6.0 = 4.0 pts; 1 zero (+1.0) + 2 half (+1.0) only covers 2.0 => possible = false."
+      ]
+    },
+    {
+      "id": "SA-NIT-DISABLED-4X-CAP-10PCT",
+      "kind": "historical-regression",
+      "origin": "historical-regression",
+      "ruleVersion": "sa-nitaqat-2025-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "MHRSD disability 4.0x 10% cap rule",
+        "sa-nitaqat-calc/tools/verify.mjs"
+      ],
+      "input": {
+        "saudiFull": "0",
+        "saudiHalf": "0",
+        "saudiZero": "0",
+        "expats": "17",
+        "saudiDisabled": "3",
+        "saudiPartTime": "0",
+        "sectorId": "custom",
+        "regimeId": "current",
+        "customLowGreenBps": "2000",
+        "customMidGreenBps": "2500",
+        "customHighGreenBps": "3000",
+        "customPlatinumBps": "3800"
+      },
+      "expected": {
+        "totalWorkforce": "20",
+        "disabledCap": "2",
+        "disabledAt4x": "2",
+        "disabledAt1x": "1",
+        "weightedTenths": "90",
+        "rateBps": "4500",
+        "band": "platinum"
+      },
+      "derivation": [
+        "Total workforce = 20 => 10% cap = floor(20/10) = 2 disabled employees at 4.0x.",
+        "3rd disabled employee counts at 1.0x.",
+        "Weighted = 2*4.0 + 1*1.0 = 9.0 (90 tenths) => 9/20 = 45.00% >= 38.0% => Platinum."
+      ]
+    },
+    {
+      "id": "SA-NIT-DISABLED-SMALL-ENTITY-CAP1",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "sa-nitaqat-2025-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "MHRSD disability 4.0x small-entity cap rule"
+      ],
+      "input": {
+        "saudiFull": "0",
+        "saudiHalf": "0",
+        "saudiZero": "0",
+        "expats": "7",
+        "saudiDisabled": "2",
+        "saudiPartTime": "0",
+        "sectorId": "custom",
+        "regimeId": "current",
+        "customLowGreenBps": "2000",
+        "customMidGreenBps": "2500",
+        "customHighGreenBps": "3000",
+        "customPlatinumBps": "3800"
+      },
+      "expected": {
+        "totalWorkforce": "9",
+        "disabledCap": "1",
+        "disabledAt4x": "1",
+        "disabledAt1x": "1",
+        "weightedTenths": "50",
+        "rateBps": "5556",
+        "band": "platinum"
+      },
+      "derivation": [
+        "Total workforce = 9 (< 10) => minimum cap of 1 disabled employee at 4.0x.",
+        "2nd disabled employee counts at 1.0x => weighted = 4.0 + 1.0 = 5.0 (50 tenths).",
+        "5.0 / 9 = 55.5556% -> round HALF_UP = 55.56% (5556 bps)."
+      ]
+    },
+    {
+      "id": "SA-NIT-PART-TIME-0P5X",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "sa-nitaqat-2025-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "MHRSD part-time / student 0.5x credit rule"
+      ],
+      "input": {
+        "saudiFull": "1",
+        "saudiHalf": "0",
+        "saudiZero": "0",
+        "expats": "5",
+        "saudiDisabled": "0",
+        "saudiPartTime": "4",
+        "sectorId": "custom",
+        "regimeId": "current",
+        "customLowGreenBps": "2000",
+        "customMidGreenBps": "2500",
+        "customHighGreenBps": "3000",
+        "customPlatinumBps": "3800"
+      },
+      "expected": {
+        "totalWorkforce": "10",
+        "partTimePtsTenths": "20",
+        "weightedTenths": "30",
+        "rateBps": "3000",
+        "band": "high-green"
+      },
+      "derivation": [
+        "1 full (1.0) + 4 part-time (4*0.5 = 2.0) = 3.0 weighted (30 tenths).",
+        "Total workforce = 1 + 4 + 5 = 10 => 30.00% = exact High Green floor (3000 bps)."
+      ]
+    },
+    {
+      "id": "SA-NIT-WAGE-CURRENT-BOUNDARIES",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "sa-nitaqat-2025-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "LAW-SPEC S1 (hrsd.gov.sa)"
+      ],
+      "input": {
+        "saudiFull": "1",
+        "saudiHalf": "0",
+        "saudiZero": "0",
+        "expats": "1",
+        "saudiDisabled": "0",
+        "saudiPartTime": "0",
+        "sectorId": "retail",
+        "regimeId": "current",
+        "wageCheckHalalas": "3999.99"
+      },
+      "expected": {
+        "fullMinHalalas": "400000",
+        "halfMinHalalas": "300000",
+        "wageTier": "half",
+        "wageWeightTenths": "5",
+        "wageGapToHalfHalalas": "0",
+        "wageGapToFullHalalas": "1"
+      },
+      "derivation": [
+        "Current rule: full >= SAR 4,000.00 (400000 halalas), half >= SAR 3,000.00 (300000 halalas).",
+        "SAR 3,999.99 (399999 halalas) is 1 halala below full => half tier (0.5x = 5 tenths), gapToFull = 1 halala."
+      ]
+    },
+    {
+      "id": "SA-NIT-WAGE-2027-PREVIEW",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "sa-nitaqat-2025-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "MHRSD Ministerial Decision 88444 (Apr 25, 2027 preview)"
+      ],
+      "input": {
+        "saudiFull": "1",
+        "saudiHalf": "0",
+        "saudiZero": "0",
+        "expats": "1",
+        "saudiDisabled": "0",
+        "saudiPartTime": "0",
+        "sectorId": "retail",
+        "regimeId": "phase2027",
+        "wageCheckHalalas": "4000.00"
+      },
+      "expected": {
+        "fullMinHalalas": "500000",
+        "halfMinHalalas": "400000",
+        "wageTier": "half",
+        "wageWeightTenths": "5",
+        "wageGapToHalfHalalas": "0",
+        "wageGapToFullHalalas": "100000"
+      },
+      "derivation": [
+        "2027+ preview rule: full >= SAR 5,000.00, half >= SAR 4,000.00.",
+        "SAR 4,000.00 drops from 1.0x to 0.5x with SAR 1,000.00 (100000 halalas) gap to full."
+      ]
+    },
+    {
+      "id": "SA-NIT-UPGRADE-HALF-FIRST",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "sa-nitaqat-2025-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "LAW-SPEC S1 (hrsd.gov.sa)"
+      ],
+      "input": {
+        "saudiFull": "1",
+        "saudiHalf": "2",
+        "saudiZero": "1",
+        "expats": "6",
+        "saudiDisabled": "0",
+        "saudiPartTime": "0",
+        "sectorId": "custom",
+        "regimeId": "current",
+        "customLowGreenBps": "2500",
+        "customMidGreenBps": "3000",
+        "customHighGreenBps": "3500",
+        "customPlatinumBps": "4000"
+      },
+      "expected": {
+        "totalWorkforce": "10",
+        "weightedTenths": "20",
+        "band": "red",
+        "upgradeNeededTenths": "5",
+        "upgradePossible": true,
+        "upgradeHalf": "1",
+        "upgradeZero": "0",
+        "upgradeMinMonthlyCostHalalas": "100",
+        "upgradeMaxHalfCostHalalas": "100000"
+      },
+      "derivation": [
+        "Weighted = 1*1.0 + 2*0.5 + 1*0 = 2.0 / 10 = 20.0% < 25.0% Low Green.",
+        "Deficit = 2.5 - 2.0 = 0.5 (5 tenths). Upgrading 1 half-credit Saudi covers 0.5 exactly.",
+        "Payroll impact: min 100 halalas (SAR 1.00), max 100000 halalas (SAR 1,000.00)."
+      ]
+    },
+    {
+      "id": "SA-NIT-EXPAT-HEADROOM-ZERO-FLOOR",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "sa-nitaqat-2025-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "LAW-SPEC S1 (hrsd.gov.sa)"
+      ],
+      "input": {
+        "saudiFull": "0",
+        "saudiHalf": "0",
+        "saudiZero": "0",
+        "expats": "0",
+        "saudiDisabled": "0",
+        "saudiPartTime": "0",
+        "sectorId": "retail",
+        "regimeId": "current"
+      },
+      "expected": {
+        "totalWorkforce": "0",
+        "weightedTenths": "0",
+        "rateBps": "0",
+        "band": "red",
+        "expatHeadroomLow": "0",
+        "expatHeadroomMid": "0",
+        "hiresForNext": "0",
+        "upgradePossible": true
+      },
+      "derivation": [
+        "Empty workforce (0 total) safely evaluates to 0.00%, Red band, 0 expat headroom, 0 hiresNeeded (no division by zero)."
+      ]
+    }
+  ],
+  "r230Probes": {
+    "amount": {
+      "basis": "SA-NIT-AMOUNT-001: Monthly GOSI wage in integer halalas (SAR, 2 decimals, unsigned)",
+      "digits": 2,
+      "decimal": ".",
+      "group": ",",
+      "allowGrouping": true,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "max": "99999999900",
+      "grouped": [
+        "4,000.00",
+        400000
+      ],
+      "extra": [
+        [
+          "3999.99",
+          399999
+        ],
+        [
+          "3,000",
+          300000
+        ],
+        [
+          "4,00",
+          null
+        ],
+        [
+          "4000.123",
+          null
+        ],
+        [
+          "-1",
+          null
+        ]
+      ]
+    },
+    "fields": {
+      "saudiFullField": {
+        "basis": "SA-NIT-FIELD-SAUDIFULL-001: Complete non-negative integer <= 999999 retracts weightedTenths on invalid input",
+        "field": "saudiFull",
+        "outputId": "weightedTenths",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "14",
+          160
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "1.5",
+            null
+          ],
+          [
+            "1000000",
+            null
+          ],
+          [
+            "0",
+            20
+          ],
+          [
+            "14",
+            160
+          ]
+        ]
+      },
+      "wageCheckField": {
+        "basis": "SA-NIT-FIELD-WAGE-001: Invalid SAR wage retracts wageWeightTenths cleanly",
+        "field": "wageCheckHalalas",
+        "outputId": "wageWeightTenths",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "4000.00",
+          10
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "4000.123",
+            null
+          ],
+          [
+            "2999.99",
+            0
+          ],
+          [
+            "3500.00",
+            5
+          ]
+        ]
+      }
+    },
+    "boundaries": {
+      "wageCurrentFullBoundary": {
+        "basis": "SA-NIT-BOUND-WAGE-4000: 2025-2026 SAR 4,000.00 full-credit threshold",
+        "field": "wageCheckHalalas",
+        "outputId": "wageWeightTenths",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          {
+            "regimeId": "current",
+            "wageCheckHalalas": "3999.99"
+          },
+          5
+        ],
+        "at": [
+          {
+            "regimeId": "current",
+            "wageCheckHalalas": "4000.00"
+          },
+          10
+        ],
+        "after": [
+          {
+            "regimeId": "current",
+            "wageCheckHalalas": "4000.01"
+          },
+          10
+        ]
+      },
+      "wageCurrentHalfBoundary": {
+        "basis": "SA-NIT-BOUND-WAGE-3000: 2025-2026 SAR 3,000.00 half-credit threshold",
+        "field": "wageCheckHalalas",
+        "outputId": "wageWeightTenths",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          {
+            "regimeId": "current",
+            "wageCheckHalalas": "2999.99"
+          },
+          0
+        ],
+        "at": [
+          {
+            "regimeId": "current",
+            "wageCheckHalalas": "3000.00"
+          },
+          5
+        ],
+        "after": [
+          {
+            "regimeId": "current",
+            "wageCheckHalalas": "3000.01"
+          },
+          5
+        ]
+      },
+      "wage2027FullBoundary": {
+        "basis": "SA-NIT-BOUND-WAGE-5000: 2027+ Decision 88444 SAR 5,000.00 full-credit threshold",
+        "field": "wageCheckHalalas",
+        "outputId": "wageWeightTenths",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          {
+            "regimeId": "phase2027",
+            "wageCheckHalalas": "4999.99"
+          },
+          5
+        ],
+        "at": [
+          {
+            "regimeId": "phase2027",
+            "wageCheckHalalas": "5000.00"
+          },
+          10
+        ],
+        "after": [
+          {
+            "regimeId": "phase2027",
+            "wageCheckHalalas": "5000.01"
+          },
+          10
+        ]
+      },
+      "disabledCapBoundary": {
+        "basis": "SA-NIT-BOUND-DIS-CAP: 10% workforce cap on 4.0x disabled Saudi credit (excess counts 1.0x)",
+        "field": "saudiDisabled",
+        "outputId": "weightedTenths",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          {
+            "saudiFull": "0",
+            "saudiHalf": "0",
+            "saudiZero": "0",
+            "expats": "19",
+            "saudiDisabled": "1",
+            "saudiPartTime": "0"
+          },
+          40
+        ],
+        "at": [
+          {
+            "saudiFull": "0",
+            "saudiHalf": "0",
+            "saudiZero": "0",
+            "expats": "18",
+            "saudiDisabled": "2",
+            "saudiPartTime": "0"
+          },
+          80
+        ],
+        "after": [
+          {
+            "saudiFull": "0",
+            "saudiHalf": "0",
+            "saudiZero": "0",
+            "expats": "17",
+            "saudiDisabled": "3",
+            "saudiPartTime": "0"
+          },
+          90
+        ]
+      },
+      "hiresTargetBoundary": {
+        "basis": "SA-NIT-BOUND-HIRES-30PCT: Full-weight hires needed for 30% target across 3/20, 4/20, 5/20",
+        "field": "saudiFull",
+        "outputId": "hiresForTarget",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          {
+            "saudiFull": "3",
+            "saudiHalf": "0",
+            "saudiZero": "0",
+            "expats": "17",
+            "targetRatioBps": "3000"
+          },
+          5
+        ],
+        "at": [
+          {
+            "saudiFull": "4",
+            "saudiHalf": "0",
+            "saudiZero": "0",
+            "expats": "16",
+            "targetRatioBps": "3000"
+          },
+          3
+        ],
+        "after": [
+          {
+            "saudiFull": "5",
+            "saudiHalf": "0",
+            "saudiZero": "0",
+            "expats": "15",
+            "targetRatioBps": "3000"
+          },
+          2
+        ]
+      }
+    }
+  }
+}

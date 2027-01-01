@@ -443,3 +443,73 @@ test('headcounts require a complete integer', () => {
   for (const raw of ['0','15','999999']) assert.equal(calc.parseCount(raw),Number(raw));
   assert.equal(calc.parseCount('١٥'),15);
 });
+
+test('calculator-kit bundle matches descriptor and satisfies all 14 independent Oracles', () => {
+  const req = createRequire(import.meta.url);
+  const Kit = req('../calc-kit.js');
+  const Descriptor = req('../calc-descriptor.js');
+  const diskDescriptor = JSON.parse(read('tools/calculator-kit/descriptor.json'));
+  const oracleDoc = JSON.parse(read('tools/oracles/index.json'));
+  assert.equal(Descriptor.id, 'sa-nitaqat-calc');
+  assert.deepEqual(Descriptor, diskDescriptor);
+  assert.ok(oracleDoc.cases.length >= 14);
+  const engine = Kit.createCalculatorEngine(Descriptor);
+  for (const oc of oracleDoc.cases) {
+    const res = engine.evaluate(oc.input, { evaluationDate: oc.evaluationDate });
+    assert.equal(res.actionsAllowed, true, `${oc.id}: ${res.reason}`);
+    for (const [k, want] of Object.entries(oc.expected)) {
+      const got = res.snapshot.outputs[k];
+      assert.deepEqual(typeof got === 'bigint' ? got.toString() : got, want, `${oc.id}.${k}`);
+    }
+  }
+  assert.equal(calc.evaluateNitaqat({ sectorId: 'retail', saudiFull: 14, saudiHalf: 4, saudiZero: 1, expats: 35 }).band, 'mid-green');
+  assert.equal(calc.classifyWage(399999, 'current').gapToFullHalalas, 1);
+  assert.equal(calc.classifyWage(400000, 'phase2027').tier, 'half');
+});
+
+test('state v1 <-> v2 migration preserves data across upgrade, rollback, legacy edit, and re-upgrade', () => {
+  const Kit = createRequire(import.meta.url)('../calc-kit.js');
+  const store = new Map();
+  const adapter = {
+    get: k => (store.has(k) ? store.get(k) : null),
+    set: (k, v) => { store.set(k, String(v)); return true; },
+    remove: k => { store.delete(k); return true; }
+  };
+  const v1Seed = {
+    schemaVersion: 1, activeTab: 'workforce', sectorId: 'retail', regimeId: 'current',
+    saudiFull: 14, saudiHalf: 4, saudiZero: 1, expats: 35, saudiDisabled: 0, saudiPartTime: 0,
+    customCutoffsBps: { lowGreenBps: 2340, midGreenBps: 2790, highGreenBps: 3340, platinumBps: 4040 },
+    wageCheckSar: '3500'
+  };
+  store.set('sa-nitaqat-calc.state.v1', JSON.stringify(v1Seed));
+  const opts = {
+    appId: 'sa-nitaqat-calc',
+    legacyKey: 'sa-nitaqat-calc.state.v1',
+    v2Key: 'sa-nitaqat-calc.state.v2',
+    targetSchemaVersion: 2,
+    defaultState: { ...v1Seed, schemaVersion: 2 },
+    validateV2: s => Boolean(s && s.schemaVersion === 2 && Number.isInteger(s.saudiFull) && s.saudiFull >= 0),
+    transformV1ToV2: v1 => ({ ...v1, schemaVersion: 2 }),
+    projectV2ToV1: v2 => ({ lossless: true, v1State: { ...v2, schemaVersion: 1 } }),
+    adapter
+  };
+  const ctrl1 = Kit.createRevisionSafeStorage(opts);
+  const up = ctrl1.load();
+  assert.equal(up.status, 'migrated-v1-to-v2');
+  assert.equal(up.state.saudiFull, 14);
+  const edited = { ...up.state, saudiFull: 20, regimeId: 'phase2027', saudiDisabled: 2 };
+  const saved = ctrl1.save(edited);
+  assert.equal(saved.saved, true);
+  assert.equal(saved.mirrorSaved, true);
+  // Simulate rollback to v1 reading mirrored v1 state, then editing in v1
+  const v1After = JSON.parse(store.get('sa-nitaqat-calc.state.v1'));
+  assert.equal(v1After.saudiFull, 20);
+  assert.equal(v1After.regimeId, 'phase2027');
+  store.set('sa-nitaqat-calc.state.v1', JSON.stringify({ ...v1After, expats: 42 }));
+  // Re-upgrade detects modified v1 and preserves both v2 & v1 edits
+  const ctrl2 = Kit.createRevisionSafeStorage(opts);
+  const reup = ctrl2.load();
+  assert.equal(reup.status, 'reupgraded-modified-v1');
+  assert.equal(reup.state.saudiFull, 20);
+  assert.equal(reup.state.expats, 42);
+});

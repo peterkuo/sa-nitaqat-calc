@@ -4,9 +4,9 @@
 
 - **Slug / 顯示名稱**：`sa-nitaqat-calc` / Saudi Nitaqat Estimator（沙烏地 Nitaqat 沙化率估算）
 - **地區分類**：**(A) 類硬法規／硬格式地區限定 App**，ISO 3166-1 alpha-2 `data-region="SA"`（Saudi Arabia）
-- **版本狀態**：**`v001 · Beta`**（`version.js`：`const RELEASE = 'v001';`，頁首 `v001 · Beta by TaiOne`）
+- **版本狀態**：**`v004 · Beta`**（`version.js`：`const RELEASE = 'v004';`，頁首 `v004 · Beta by TaiOne`，已完成 `calculator-kit` v1.1.0 同位取代換代）
 - **語系範圍**：Beta 期依 R127 採用雙語 **`[ar, en]`**（首選非 `ar`/`en` 回退 `en`，`#language` 收折於「？」彈窗頂端，轉正式版前補齊 18 語 UI）
-- **發布狀態**：已完成乾淨本機 `git commit`，**待 GH 發布員統一建倉、推送、啟用 Pages 與投遞 `directory-queue`**（依 R162 / R181）
+- **發布狀態**：`v004` 已完成 A 軌 `calculator-kit` 同位取代、全綠驗收並推送至 `origin/main` 與投遞 `directory-queue`（依 R162）
 
 ## 法規常數（`LAW_META`）
 
@@ -63,3 +63,16 @@
 ## v002
 
 人數欄共用整數驗證。空白、負數、小數與超界值保留原字串並停算，不改成其他人數。修正後再計算級距。
+
+## v004 — A 軌 `calculator-kit` 同位取代（2027-01-01）
+
+- **基準保護**：換代前 `HEAD = faf70f4`（`origin/main = 2f110a1`，`v003`）、`node --test tools/verify.mjs` 23/23、`stability-lint --strict` 0/0。
+- **核心換代**：新增 `tools/calculator-kit/descriptor.json`（290 節點、純 L1 宣告式 DAG，含 7 大代表產業 `lookup.range` 步階表 3,074 列，窮舉核對 `x ∈ [1, 5,999,994]` 零誤差）、`tools/oracles/index.json`（14 筆獨立推導 Oracle 含 `LAW-SPEC.md` 5 筆算例與 `r230Probes`）、`calc-kit.js`、`calc-descriptor.js` 與單庫驗證閉包（R236）。`calc.js` 轉為呼叫 `CalculatorKit.createCalculatorEngine(CalculatorDescriptor)` 的薄相容轉接層。
+- **Parity Matrix（零功能閹割）**：
+  - `preserved`：`LAW_META` 與 `Date.UTC()` 黃條（`reviewDue: '2027-04-25'`，備註 `LAW-SPEC.md` 回填稿載 `2027-01-15`，依憲法保留既有部長令 88444 覆核日不順延）、`[ar, en]` 雙語與 RTL BiDi 隔離、7 產業對數曲線與 `custom` 手動覆寫、`2025–2026` / `2027+ Preview` 切換、殘障員工 `4.0×` 10% 上限（<10 人保底 1）與兼職 `0.5×`、`parseCount` 嚴格整數驗證、五級距量表／行動方案／調薪升級與外籍聘用空間、快速薪資權重查詢、Undo Toast、A4 列印（補齊 R202 `@media print { [hidden] { display: none !important; } }`）、離線單檔與 `history/` 隔離。
+  - `improved`：儲存層升級為 `CalculatorKit.createRevisionSafeStorage`（`sa-nitaqat-calc.state.v1` ↔ `sa-nitaqat-calc.state.v2` 雙寫鏡像、跨分頁 CAS 保護與雙向回退演練）。
+- **驗收結果**：
+  - 三方對拍（舊引擎 `HEAD:calc.js` × 新引擎 × 14 筆獨立 Oracle）：**2,014 / 2,014 全數一致**、**10,070 / 10,070 不變量通過**、**0 回歸／0 未決差異**。
+  - 突變測試：共通 M01–M13 全攔截＋本案 `M14-app-boundary-probe`（移除 `r230Probes.boundaries`）攔截成功（**14 / 14**）。
+  - `node tools/verify-calc-app.mjs sa-nitaqat-calc --require-law-spec --smoke`：**ok**（`oracleCount: 14`, `r230Checks: 8`, `verify.mjs` 25/25, `stability-lint --strict` 0 error / 0 warn, `stability-smoke` 8/8）。
+  - 雙端無頭 Chrome 實測與截圖自評（EN/AR、`1280×800` 與 `390×844`、`file://offline.html`）：零 console/page error、桌機 `shRatio = 1.13` / `headerHeight = 44px`、手機 Workforce `shRatio = 1.00`、`v1 -> v2` 升級鏡像 `synchronized`、重整持久化與非法輸入停算全過；評審團 2.1 自評 **96 / 100（0 P0 / 0 P1）**。

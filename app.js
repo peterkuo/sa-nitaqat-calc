@@ -3,7 +3,8 @@
 const el = id => document.getElementById(id);
 const LANG_KEY = 'sa-nitaqat-calc.language';
 const STATE_KEY = 'sa-nitaqat-calc.state.v1';
-const SCHEMA_VERSION = 1;
+const STATE_V2_KEY = 'sa-nitaqat-calc.state.v2';
+const SCHEMA_VERSION = 2;
 
 const language = el('language');
 const dialog = document.querySelector('dialog');
@@ -97,29 +98,68 @@ function sampleState() {
   };
 }
 
+function sanitizeState(parsed, schemaVer = SCHEMA_VERSION) {
+  const fallback = sampleState();
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return fallback;
+  return {
+    schemaVersion: schemaVer,
+    activeTab: ['workforce', 'result', 'cutoffs'].includes(parsed.activeTab) ? parsed.activeTab : 'workforce',
+    sectorId: SECTORS[parsed.sectorId] ? parsed.sectorId : 'retail',
+    regimeId: parsed.regimeId === 'phase2027' ? 'phase2027' : 'current',
+    saudiFull: clampInt(parsed.saudiFull, 0),
+    saudiHalf: clampInt(parsed.saudiHalf, 0),
+    saudiZero: clampInt(parsed.saudiZero, 0),
+    expats: clampInt(parsed.expats, 0),
+    saudiDisabled: clampInt(parsed.saudiDisabled, 0),
+    saudiPartTime: clampInt(parsed.saudiPartTime, 0),
+    customCutoffsBps: parsed.customCutoffsBps
+      ? normalizeCutoffsBps(parsed.customCutoffsBps)
+      : computeSectorCutoffsBps('retail', 54),
+    wageCheckSar: typeof parsed.wageCheckSar === 'string' ? parsed.wageCheckSar : '3500'
+  };
+}
+
+function isValidV2State(s) {
+  return Boolean(
+    s && typeof s === 'object' && !Array.isArray(s) &&
+    s.schemaVersion === SCHEMA_VERSION &&
+    ['workforce', 'result', 'cutoffs'].includes(s.activeTab) &&
+    SECTORS[s.sectorId] &&
+    (s.regimeId === 'current' || s.regimeId === 'phase2027') &&
+    Number.isInteger(s.saudiFull) && s.saudiFull >= 0 &&
+    Number.isInteger(s.saudiHalf) && s.saudiHalf >= 0 &&
+    Number.isInteger(s.saudiZero) && s.saudiZero >= 0 &&
+    Number.isInteger(s.expats) && s.expats >= 0 &&
+    Number.isInteger(s.saudiDisabled) && s.saudiDisabled >= 0 &&
+    Number.isInteger(s.saudiPartTime) && s.saudiPartTime >= 0 &&
+    s.customCutoffsBps && typeof s.customCutoffsBps === 'object' &&
+    typeof s.wageCheckSar === 'string'
+  );
+}
+
+const storageCtrl = window.CalculatorKit && typeof window.CalculatorKit.createRevisionSafeStorage === 'function'
+  ? window.CalculatorKit.createRevisionSafeStorage({
+      appId: 'sa-nitaqat-calc',
+      legacyKey: STATE_KEY,
+      v2Key: STATE_V2_KEY,
+      targetSchemaVersion: SCHEMA_VERSION,
+      defaultState: sampleState(),
+      validateV2: isValidV2State,
+      transformV1ToV2: v1 => sanitizeState(v1, SCHEMA_VERSION),
+      projectV2ToV1: v2 => ({ lossless: true, v1State: sanitizeState(v2, 1) })
+    })
+  : null;
+
 function loadState() {
+  if (storageCtrl) {
+    const loaded = storageCtrl.load();
+    return sanitizeState(loaded && loaded.state, SCHEMA_VERSION);
+  }
   const fallback = sampleState();
   try {
     const raw = localStorage.getItem(STATE_KEY);
     if (!raw) return fallback;
-    const parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return fallback;
-    return {
-      schemaVersion: SCHEMA_VERSION,
-      activeTab: ['workforce', 'result', 'cutoffs'].includes(parsed.activeTab) ? parsed.activeTab : 'workforce',
-      sectorId: SECTORS[parsed.sectorId] ? parsed.sectorId : 'retail',
-      regimeId: parsed.regimeId === 'phase2027' ? 'phase2027' : 'current',
-      saudiFull: clampInt(parsed.saudiFull, 0),
-      saudiHalf: clampInt(parsed.saudiHalf, 0),
-      saudiZero: clampInt(parsed.saudiZero, 0),
-      expats: clampInt(parsed.expats, 0),
-      saudiDisabled: clampInt(parsed.saudiDisabled, 0),
-      saudiPartTime: clampInt(parsed.saudiPartTime, 0),
-      customCutoffsBps: parsed.customCutoffsBps
-        ? normalizeCutoffsBps(parsed.customCutoffsBps)
-        : computeSectorCutoffsBps('retail', 54),
-      wageCheckSar: typeof parsed.wageCheckSar === 'string' ? parsed.wageCheckSar : '3500'
-    };
+    return sanitizeState(JSON.parse(raw), SCHEMA_VERSION);
   } catch {
     return fallback;
   }
@@ -128,6 +168,15 @@ function loadState() {
 let state = loadState();
 
 function saveState() {
+  if (storageCtrl) {
+    const saved = storageCtrl.save(state);
+    if (saved && saved.conflict && saved.externalState) {
+      state = sanitizeState(saved.externalState, SCHEMA_VERSION);
+      syncInputsFromState();
+      renderAll();
+    }
+    return;
+  }
   try {
     localStorage.setItem(STATE_KEY, JSON.stringify(state));
   } catch {}
@@ -139,8 +188,14 @@ function isSafeToReload() {
 window.isSafeToReload = isSafeToReload;
 
 el('fatalRecoverBtn').onclick = () => {
-  try { localStorage.removeItem(STATE_KEY); } catch {}
+  try {
+    localStorage.removeItem(STATE_KEY);
+    localStorage.removeItem(STATE_V2_KEY);
+    localStorage.removeItem(STATE_V2_KEY + '.mirror');
+    localStorage.removeItem(STATE_V2_KEY + '.lock');
+  } catch {}
   state = sampleState();
+  if (storageCtrl) storageCtrl.load();
   saveState();
   const banner = el('fatalBanner');
   if (banner) banner.hidden = true;

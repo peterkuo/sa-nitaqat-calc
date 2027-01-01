@@ -45,3 +45,10 @@
 ## v002
 
 人數欄共用整數驗證。空白、負數、小數與超界值保留原字串並停算，不改成其他人數。修正後再計算級距。
+
+## v004 — `calculator-kit` 同位取代關鍵知識（2027-01-01）
+
+- **純 L1 壓縮對數曲線技巧**：7 大產業的 `m * ln(x) + c`（`10*c` 全為整數）可抽離為 7 張 `baseCurve` 步階表（`x ∈ [1, 5,999,994]` 共 3,074 列，窮舉 4,200 萬點零誤差），取代原本 28 張（12,260 列），讓 `calc-descriptor.js` 維持約 392 KB、單次求值 ~2.5 ms。
+- **DAG 深度 ≤ 32 壓平關鍵**：利用恆等式 `1 + ceil((x-5)/5) === ceil(x/5)` 與 `defMod10 > 5*H` 自動排除 `takeInitH`，將調薪升級計畫（`computeUpgradePlan`）自深度 65 壓至 ≤ 30，並對 4 級距平行求值避免超過 `BUDGET_LIMITS.maxDagDepth`。
+- **R202 列印 `[hidden]` 守衛**：`@media screen { [hidden] { display: none !important; } }` 不保護列印；須於 `@media print` 內補上 `[hidden] { display: none !important; }`，才能通過 `stability-lint --strict` 並避免 `#fatalBanner` / `#lawReviewBanner` / `#bkDisabledRow` 外洩。
+- **待裁決備註**：`docs/LAW-SPEC.md`（回填稿）列 `reviewDue: 2027-01-15`，而既有 `calc.js` / `AGENTS.md` / `KNOWLEDGE.md` 依部長令 88444 訂為 `2027-04-25`；本次換代維持 `2027-04-25` 不擅改，待後續法規複核窗口統一對齊。

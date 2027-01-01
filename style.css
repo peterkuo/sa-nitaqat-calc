@@ -881,6 +881,7 @@ footer {
 
 @media print {
   @page { size: A4; margin: 14mm; }
+  [hidden] { display: none !important; }
   body {
     padding: 0;
     background: #ffffff;
